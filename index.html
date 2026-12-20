@@ -1464,10 +1464,17 @@ function acctIndex(p) {
   const idx = list.findIndex(x => x.name === p);
   return (idx >= 0 ? idx : 0) % 5;
 }
-function acctTag(profileName, username) {
+function acctLabel(profileName, explicitLabel) {
+  if (explicitLabel) return explicitLabel;
+  const list = (latestData && latestData.profiles) ? latestData.profiles : [];
+  const found = list.find(x => x.name === profileName);
+  return (found && found.display_name) ? found.display_name : (profileName || "default");
+}
+function acctTag(profileName, username, explicitLabel) {
   const p = profileName || "default";
+  const lbl = acctLabel(p, explicitLabel);
   const cls = `acct-c${acctIndex(p)}`;
-  return `<span class="acct-tag ${cls}"><span class="dot-sm"></span>${esc(p)}</span>${username ? `<div class="sub-cell mono">${esc(username)}</div>` : ""}`;
+  return `<span class="acct-tag ${cls}"><span class="dot-sm"></span>${esc(lbl)}</span>${username ? `<div class="sub-cell mono">${esc(username)}</div>` : ""}`;
 }
 function quotaTag(qt) {
   const isSpot = (qt || "").toUpperCase() === "SPOT";
@@ -1609,7 +1616,8 @@ function renderAcctCards(containerId, d, selectedAcct, clickHandlerName) {
     const cIdx = idx % 5;
     const isSel = isMulti && selectedAcct && selectedAcct === a.profile;
     const totalRunning = (a.h100_resv_run || 0) + (a.h100_spot_run || 0) + (a.g5090_resv_run || 0) + (a.g5090_spot_run || 0) + (a.cci_gpus || 0);
-    const initials = (a.profile || "A").slice(0, 2).toUpperCase();
+    const label = a.display_name || a.profile;
+    const initials = (label || "A").slice(0, 2).toUpperCase();
     const clickAttr = isMulti ? `onclick="${clickHandlerName}('${esc(a.profile)}')"` : "";
     const acpHtml = (a.running_jobs || a.starting_jobs)
       ? `<span class="m-tile-val"><span class="${a.running_jobs > 0 ? "v-live" : ""}">${a.running_jobs} 跑</span>${a.starting_jobs > 0 ? `<span class="v-wait">+${a.starting_jobs} 等</span>` : ""}<span class="v-sub">/ 共 ${a.total_jobs}</span></span>`
@@ -1623,7 +1631,7 @@ function renderAcctCards(containerId, d, selectedAcct, clickHandlerName) {
         <div class="acct-title-group">
           <div class="acct-avatar">${esc(initials)}</div>
           <div>
-            <div class="acct-name">${esc(a.profile)}</div>
+            <div class="acct-name">${esc(label)}</div>
             <div class="acct-uid">${esc(a.username)} · 标准配额 ${a.reserved_used}/${a.reserved_limit}</div>
           </div>
         </div>
@@ -1681,7 +1689,7 @@ function renderAcpAcctControls() {
   const seg = document.getElementById("acpAcctSeg");
   if (seg) {
     seg.innerHTML = `<button class="${acpAcctFilter === "ALL" ? "active" : ""}" data-acct="ALL">全部账号</button>` +
-      accts.map(a => `<button class="${acpAcctFilter === a.profile ? "active" : ""}" data-acct="${esc(a.profile)}">${esc(a.profile)} (${a.active_jobs})</button>`).join("");
+      accts.map(a => `<button class="${acpAcctFilter === a.profile ? "active" : ""}" data-acct="${esc(a.profile)}">${esc(a.display_name || a.profile)} (${a.active_jobs})</button>`).join("");
   }
   renderAcctCards("acpAcctGrid", latestData, acpAcctFilter, "toggleAcpAcct");
 }
@@ -1691,7 +1699,7 @@ function renderCciAcctControls() {
   const seg = document.getElementById("cciAcctSeg");
   if (seg) {
     seg.innerHTML = `<button class="${cciAcctFilter === "ALL" ? "active" : ""}" data-acct="ALL">全部账号</button>` +
-      accts.map(a => `<button class="${cciAcctFilter === a.profile ? "active" : ""}" data-acct="${esc(a.profile)}">${esc(a.profile)} (${a.cci_total})</button>`).join("");
+      accts.map(a => `<button class="${cciAcctFilter === a.profile ? "active" : ""}" data-acct="${esc(a.profile)}">${esc(a.display_name || a.profile)} (${a.cci_total})</button>`).join("");
   }
   renderAcctCards("cciAcctGrid", latestData, cciAcctFilter, "toggleCciAcct");
 }
@@ -1711,7 +1719,7 @@ function renderOverviewAcp() {
 
   document.getElementById("ovAcpBody").innerHTML = rows.length ? rows.map(j => `
     <tr class="${j.state !== "RUNNING" ? "row-starting" : ""}">
-      <td class="multi-only">${acctTag(j.profile_name, j.profile_user)}</td>
+      <td class="multi-only">${acctTag(j.profile_name, j.profile_user, j.profile_label)}</td>
       <td>
         <div class="primary-cell">${esc(j.display_name || j.name)}</div>
         <div class="sub-cell mono">${esc(j.name)}</div>
@@ -1751,11 +1759,12 @@ function renderAll(d) {
     : `${d.profile.username || d.profile.name} · ${d.profile.zone}`;
 
   const sel = document.getElementById("profileSel");
-  const incoming = "all," + d.profiles.map(p => p.name).join(",");
-  if (sel && Array.from(sel.options).map(o => o.value).join(",") !== incoming) {
+  const incoming = "all," + d.profiles.map(p => `${p.name}:${p.display_name || p.name}`).join(",");
+  if (sel && sel.dataset.sig !== incoming) {
+    sel.dataset.sig = incoming;
     sel.innerHTML = `<option value="all" ${currentProfile === "all" ? "selected" : ""}>全部账号汇总 (${d.profiles.length} 合 1)</option>` +
       d.profiles.map(p =>
-        `<option value="${esc(p.name)}" ${p.name === currentProfile ? "selected" : ""}>仅 ${esc(p.name)} (${esc(p.username || "unknown")})</option>`
+        `<option value="${esc(p.name)}" ${p.name === currentProfile ? "selected" : ""}>仅 ${esc(p.display_name || p.name)} (${esc(p.username || "unknown")})</option>`
       ).join("");
   }
 
@@ -1805,7 +1814,7 @@ function renderAll(d) {
 
   // Overview CCI table
   document.getElementById("ovCciBody").innerHTML = d.cci.length ? d.cci.map(a => `<tr>
-    <td class="multi-only">${acctTag(a.profile_name, a.profile_user)}</td>
+    <td class="multi-only">${acctTag(a.profile_name, a.profile_user, a.profile_label)}</td>
     <td><div class="primary-cell">${esc(a.display_name)}</div><div class="sub-cell mono">${esc(a.name)}</div></td>
     <td class="mono">${esc(shortCluster(a.cluster))}</td>
     <td class="num">${a.gpu} GPU · ${a.cpu}c</td>
@@ -1891,12 +1900,13 @@ function renderAcpTable() {
     (j.display_name || "").toLowerCase().includes(q) ||
     (j.cluster || "").toLowerCase().includes(q) ||
     (j.profile_name || "").toLowerCase().includes(q) ||
+    (j.profile_label || "").toLowerCase().includes(q) ||
     (j.user || "").toLowerCase().includes(q)
   );
   document.getElementById("acpMeta").textContent = `显示 ${rows.length} / ${latestData.jobs.length} 条`;
   document.getElementById("acpBody").innerHTML = rows.length ? rows.map(j => `
     <tr class="${ACTIVE_SET.has(j.state) && j.state !== "RUNNING" ? "row-starting" : ""}">
-      <td class="multi-only">${acctTag(j.profile_name, j.profile_user)}</td>
+      <td class="multi-only">${acctTag(j.profile_name, j.profile_user, j.profile_label)}</td>
       <td>
         <div class="primary-cell">${esc(j.display_name || j.name)}</div>
         <div class="sub-cell mono">${esc(j.name)}</div>
@@ -1924,7 +1934,7 @@ function renderCciTable() {
   if (cciAcctFilter !== "ALL") rows = rows.filter(a => (a.profile_name || "default") === cciAcctFilter);
   document.getElementById("cciMeta").textContent = `显示 ${rows.length} / ${latestData.cci.length} 个容器`;
   document.getElementById("cciBody").innerHTML = rows.length ? rows.map(a => `<tr>
-    <td class="multi-only">${acctTag(a.profile_name, a.profile_user)}</td>
+    <td class="multi-only">${acctTag(a.profile_name, a.profile_user, a.profile_label)}</td>
     <td><div class="primary-cell">${esc(a.display_name)}</div><div class="sub-cell mono">${esc(a.name)}</div></td>
     <td><div class="mono">${esc(shortCluster(a.cluster))}</div><div class="sub-cell">${esc(a.zone)}</div></td>
     <td class="num">${esc(a.instances)}</td>

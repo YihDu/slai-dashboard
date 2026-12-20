@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 INDEX_HTML = HERE / "index.html"
 STATE_DIR = Path.home() / ".local" / "state" / "slai-dashboard"
 WATCHLIST_FILE = STATE_DIR / "watchlist.json"
+ALIASES_FILE = STATE_DIR / "aliases.json"
 
 DEFAULT_WORKSPACE = os.environ.get("SLAI_WORKSPACE", "share-space")
 DEFAULT_CLUSTERS = ["share-cluster", "debug-cluster"]
@@ -89,7 +90,20 @@ def save_watchlist(items: list[dict[str, str]]) -> list[dict[str, str]]:
 LOCKED_PROFILE: str = ""
 
 
+def load_aliases() -> dict[str, str]:
+    if not ALIASES_FILE.exists():
+        return {}
+    try:
+        data = json.loads(ALIASES_FILE.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {str(k).strip(): str(v).strip() for k, v in data.items() if str(k).strip() and str(v).strip()}
+    except Exception:
+        pass
+    return {}
+
+
 def list_profiles() -> list[dict[str, Any]]:
+    aliases = load_aliases()
     rc, out, _ = run_sco(["config", "profiles", "list"], timeout=8.0)
     profiles: list[dict[str, Any]] = []
     if rc == 0:
@@ -98,16 +112,18 @@ def list_profiles() -> list[dict[str, Any]]:
                 continue
             cols = [c.strip() for c in line.strip("|").split("|")]
             if len(cols) >= 5 and cols[0] != "NAME":
+                pname, uname = cols[0], cols[2]
                 profiles.append(
                     {
-                        "name": cols[0],
+                        "name": pname,
+                        "display_name": aliases.get(pname) or aliases.get(uname) or pname,
                         "is_active": cols[1].lower() == "true",
-                        "username": cols[2],
+                        "username": uname,
                         "zone": cols[4],
                     }
                 )
     if not profiles:
-        profiles.append({"name": "default", "is_active": True, "username": "", "zone": "cn-sh-01g"})
+        profiles.append({"name": "default", "display_name": aliases.get("default", "default"), "is_active": True, "username": "", "zone": "cn-sh-01g"})
     if LOCKED_PROFILE:
         matched = [p for p in profiles if p["name"] == LOCKED_PROFILE]
         if matched:
@@ -522,6 +538,7 @@ def fetch_overview(profile: str, workspace: str) -> dict[str, Any]:
 
     for p in profiles:
         pname = p["name"]
+        plabel = p.get("display_name") or pname
         uname = p.get("username", "")
         jres = prof_acp_res[pname]
         cres = prof_cci_res[pname]
@@ -538,6 +555,7 @@ def fetch_overview(profile: str, workspace: str) -> dict[str, Any]:
         for j in jres["jobs"]:
             item = dict(j)
             item["profile_name"] = pname
+            item["profile_label"] = plabel
             item["profile_user"] = uname
             p_jobs.append(item)
 
@@ -547,6 +565,7 @@ def fetch_overview(profile: str, workspace: str) -> dict[str, Any]:
                 continue
             item = dict(a)
             item["profile_name"] = pname
+            item["profile_label"] = plabel
             item["profile_user"] = uname
             p_cci.append(item)
 
@@ -599,6 +618,7 @@ def fetch_overview(profile: str, workspace: str) -> dict[str, Any]:
 
         accounts_summary.append({
             "profile": pname,
+            "display_name": plabel,
             "username": uname,
             "zone": p.get("zone", "cn-sh-01g"),
             "reserved_limit": MEMBER_QUOTA["gpu"],
