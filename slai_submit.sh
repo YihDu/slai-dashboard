@@ -72,7 +72,7 @@ fi
 # Auto-detect active AFS volume with the most free space if not specified
 if [[ -z "$AFS_VOL_ID" ]]; then
   AFS_VOL_ID=$("${SCO_RUN[@]}" --profile "$PROFILE" afs volume list 2>/dev/null | awk '
-    /^[0-9a-f-]+/ {
+    /^[[:space:]]*[0-9a-f-]+/ {
       tot=$4; used=$5; gsub(/TB/, "", tot); gsub(/TB/, "", used);
       free = tot - used;
       if (free > best) { best = free; id = $1; }

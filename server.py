@@ -25,7 +25,7 @@ DEFAULT_WORKSPACE = os.environ.get("SLAI_WORKSPACE", "share-space")
 DEFAULT_CLUSTERS = ["share-cluster", "debug-cluster"]
 # Standard per-member quota on share-cluster (verified via SenseCore ACP)
 MEMBER_QUOTA = {"gpu": 4, "cpu": 88, "memory_gib": 960}
-ACTIVE_STATES = {"RUNNING", "STARTING", "PENDING", "CREATING", "QUEUING", "SUBMITTED", "WAITING"}
+ACTIVE_STATES = {"RUNNING", "STARTING", "RECOVERING", "PENDING", "CREATING", "QUEUING", "SUBMITTED", "WAITING"}
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9._-]{1,128}$")
 
@@ -86,6 +86,9 @@ def save_watchlist(items: list[dict[str, str]]) -> list[dict[str, str]]:
     return items
 
 
+LOCKED_PROFILE: str = ""
+
+
 def list_profiles() -> list[dict[str, Any]]:
     rc, out, _ = run_sco(["config", "profiles", "list"], timeout=8.0)
     profiles: list[dict[str, Any]] = []
@@ -105,6 +108,10 @@ def list_profiles() -> list[dict[str, Any]]:
                 )
     if not profiles:
         profiles.append({"name": "default", "is_active": True, "username": "", "zone": "cn-sh-01g"})
+    if LOCKED_PROFILE:
+        matched = [p for p in profiles if p["name"] == LOCKED_PROFILE]
+        if matched:
+            return matched
     return profiles
 
 
@@ -236,6 +243,26 @@ def _parse_acp_row(j: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _fetch_acp_rows(profile: str, workspace: str, *, username: str = "", state: str = "", page_size: int = 60) -> tuple[int, list[dict[str, Any]], str]:
+    args = ["acp", "jobs", "list", "--workspace-name", workspace, "--page-size", str(page_size), "-o", "json"]
+    if username:
+        args.extend(["--user-name", username])
+    if state:
+        args.extend(["--state", state.upper()])
+    rc, out, err = run_sco(args, profile=profile, timeout=14.0)
+    if rc != 0:
+        return rc, [], err.strip()[:240]
+    out_s = out.strip()
+    if not out_s or out_s == "No jobs found":
+        return 0, [], ""
+    try:
+        raw = json.loads(out_s)
+    except json.JSONDecodeError as e:
+        return 1, [], f"JSON parse error: {e}"
+    rows = raw if isinstance(raw, list) else (raw.get("items") or [])
+    return 0, rows, ""
+
+
 def parse_acp_jobs(
     profile: str,
     workspace: str,
@@ -244,33 +271,41 @@ def parse_acp_jobs(
     state: str = "",
     page_size: int = 60,
 ) -> dict[str, Any]:
-    args = ["acp", "jobs", "list", "--workspace-name", workspace, "--page-size", str(page_size), "-o", "json"]
-    if username:
-        args.extend(["--user-name", username])
-    if state:
-        args.extend(["--state", state.upper()])
-    rc, out, err = run_sco(args, profile=profile, timeout=14.0)
-    if rc != 0:
-        return {
-            "ok": False,
-            "error": err.strip()[:240],
-            "jobs": [],
-            "quota_used": {"gpu": 0, "cpu": 0, "memory_gib": 0},
-        }
-    out_s = out.strip()
-    if not out_s or out_s == "No jobs found":
-        return {"ok": True, "error": "", "jobs": [], "quota_used": {"gpu": 0, "cpu": 0, "memory_gib": 0}}
-    try:
-        raw = json.loads(out_s)
-    except json.JSONDecodeError as e:
-        return {
-            "ok": False,
-            "error": f"JSON parse error: {e}",
-            "jobs": [],
-            "quota_used": {"gpu": 0, "cpu": 0, "memory_gib": 0},
-        }
-
-    rows = raw if isinstance(raw, list) else (raw.get("items") or [])
+    if username and not state:
+        # Always merge all RUNNING/STARTING jobs so long-running jobs are never truncated by recent short jobs.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+            f_recent = ex.submit(_fetch_acp_rows, profile, workspace, username=username, state="", page_size=page_size)
+            f_running = ex.submit(_fetch_acp_rows, profile, workspace, username=username, state="RUNNING", page_size=100)
+            f_starting = ex.submit(_fetch_acp_rows, profile, workspace, username=username, state="STARTING", page_size=50)
+            rc, recent_rows, err = f_recent.result()
+            rc_r, running_rows, _ = f_running.result()
+            rc_s, starting_rows, _ = f_starting.result()
+        if rc != 0 and rc_r != 0:
+            return {
+                "ok": False,
+                "error": err,
+                "jobs": [],
+                "quota_used": {"gpu": 0, "cpu": 0, "memory_gib": 0},
+            }
+        seen: set[str] = set()
+        rows: list[dict[str, Any]] = []
+        for batch in (running_rows, starting_rows, recent_rows):
+            for j in batch:
+                nm = j.get("name") or ""
+                if nm and nm in seen:
+                    continue
+                if nm:
+                    seen.add(nm)
+                rows.append(j)
+    else:
+        rc, rows, err = _fetch_acp_rows(profile, workspace, username=username, state=state, page_size=page_size)
+        if rc != 0:
+            return {
+                "ok": False,
+                "error": err,
+                "jobs": [],
+                "quota_used": {"gpu": 0, "cpu": 0, "memory_gib": 0},
+            }
     jobs: list[dict[str, Any]] = []
     quota_used = {"gpu": 0, "cpu": 0, "memory_gib": 0}
     gpu_hours = 0.0
@@ -413,38 +448,229 @@ def fetch_watchlist_member(profile: str, workspace: str, member: dict[str, str])
     }
 
 
+def _state_sort_key(state: str) -> int:
+    s = (state or "").upper()
+    if s == "RUNNING":
+        return 0
+    if s in ACTIVE_STATES:
+        return 1
+    if s == "FAILED":
+        return 2
+    if s == "SUCCEEDED":
+        return 3
+    return 4
+
+
+def _is_5090_job(cluster: str, spec: str) -> bool:
+    c = (cluster or "").lower()
+    sp = (spec or "").lower()
+    return ("5090" in c) or sp.startswith("n12")
+
+
 def fetch_overview(profile: str, workspace: str) -> dict[str, Any]:
     profiles = list_profiles()
-    prof_obj = next((p for p in profiles if p["name"] == profile), profiles[0])
-    username = prof_obj.get("username", "")
+    is_all = (len(profiles) > 1) and ((not profile) or (profile.lower() == "all"))
+    primary_profile = profiles[0]["name"]
+    if is_all:
+        prof_obj = {
+            "name": "all",
+            "is_active": True,
+            "username": " / ".join(p["username"] or p["name"] for p in profiles),
+            "zone": profiles[0].get("zone", "cn-sh-01g"),
+        }
+        exec_profile = primary_profile
+    else:
+        prof_obj = next((p for p in profiles if p["name"] == profile), profiles[0])
+        exec_profile = prof_obj["name"]
     watchlist = load_watchlist()
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-        f_clusters = [ex.submit(parse_cluster_usage, c, profile) for c in DEFAULT_CLUSTERS]
-        f_afs = ex.submit(parse_afs_volumes, profile)
-        f_jobs = ex.submit(parse_acp_jobs, profile, workspace, username=username, page_size=60)
-        f_cci = ex.submit(parse_cci_apps, profile, workspace, keyword=username, page_size=100)
-        f_ws_acp = ex.submit(parse_acp_jobs, profile, workspace, state="RUNNING", page_size=200)
-        f_ws_cci = ex.submit(parse_cci_apps, profile, workspace, state="RUNNING", page_size=200)
-        f_watch = [ex.submit(fetch_watchlist_member, profile, workspace, m) for m in watchlist]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        f_clusters = [ex.submit(parse_cluster_usage, c, exec_profile) for c in DEFAULT_CLUSTERS]
+        f_afs = ex.submit(parse_afs_volumes, exec_profile)
+        f_ws_acp = ex.submit(parse_acp_jobs, exec_profile, workspace, state="RUNNING", page_size=200)
+        f_ws_cci = ex.submit(parse_cci_apps, exec_profile, workspace, state="RUNNING", page_size=200)
+        f_watch = [ex.submit(fetch_watchlist_member, exec_profile, workspace, m) for m in watchlist]
+
+        # Fetch ACP & CCI across ALL configured profiles concurrently
+        f_prof_acp = {
+            p["name"]: ex.submit(parse_acp_jobs, p["name"], workspace, username=p.get("username", ""), page_size=60)
+            for p in profiles
+        }
+        f_prof_cci = {
+            p["name"]: ex.submit(parse_cci_apps, p["name"], workspace, keyword=p.get("username", ""), page_size=100)
+            for p in profiles
+        }
 
         clusters = [f.result() for f in f_clusters]
         afs = f_afs.result()
-        jobs_info = f_jobs.result()
-        cci_info = f_cci.result()
         ws_acp = f_ws_acp.result()
         ws_cci = f_ws_cci.result()
         watched_data = [f.result() for f in f_watch]
+        prof_acp_res = {k: f.result() for k, f in f_prof_acp.items()}
+        prof_cci_res = {k: f.result() for k, f in f_prof_cci.items()}
 
-    # Exact filter for user's own CCI apps
-    my_cci = [a for a in cci_info["apps"] if not username or a["creator"] == username]
-    # Include active CCI GPUs across all clusters in share-space
-    quota_used = dict(jobs_info["quota_used"])
-    for a in my_cci:
-        if a["state"] in ACTIVE_STATES:
-            quota_used["gpu"] += a["gpu"]
-            quota_used["cpu"] += a["cpu"]
-            quota_used["memory_gib"] += a["memory_gib"]
+    accounts_summary: list[dict[str, Any]] = []
+    all_jobs: list[dict[str, Any]] = []
+    all_cci: list[dict[str, Any]] = []
+    seen_jobs: set[str] = set()
+    seen_cci: set[str] = set()
+    jobs_ok = True
+    cci_ok = True
+    jobs_errors: list[str] = []
+    cci_errors: list[str] = []
+    total_gpu_hours = 0.0
+
+    for p in profiles:
+        pname = p["name"]
+        uname = p.get("username", "")
+        jres = prof_acp_res[pname]
+        cres = prof_cci_res[pname]
+        if not jres["ok"] and jres.get("error"):
+            jobs_errors.append(f"{pname}: {jres['error']}")
+            if not is_all and pname == exec_profile:
+                jobs_ok = False
+        if not cres["ok"] and cres.get("error"):
+            cci_errors.append(f"{pname}: {cres['error']}")
+            if not is_all and pname == exec_profile:
+                cci_ok = False
+
+        p_jobs: list[dict[str, Any]] = []
+        for j in jres["jobs"]:
+            item = dict(j)
+            item["profile_name"] = pname
+            item["profile_user"] = uname
+            p_jobs.append(item)
+
+        p_cci: list[dict[str, Any]] = []
+        for a in cres["apps"]:
+            if uname and a["creator"] != uname:
+                continue
+            item = dict(a)
+            item["profile_name"] = pname
+            item["profile_user"] = uname
+            p_cci.append(item)
+
+        # Compute per-account breakdown
+        h100_resv_run = h100_resv_start = 0
+        h100_spot_run = h100_spot_start = 0
+        g5090_resv_run = g5090_resv_start = 0
+        g5090_spot_run = g5090_spot_start = 0
+        running_jobs = starting_jobs = 0
+        for j in p_jobs:
+            st = j["state"]
+            if st not in ACTIVE_STATES:
+                continue
+            g = int(j.get("gpu") or 0)
+            is_run = (st == "RUNNING")
+            if is_run:
+                running_jobs += 1
+            else:
+                starting_jobs += 1
+            is_spot = (j.get("quota_type") or "").upper() == "SPOT"
+            is_5090 = _is_5090_job(j.get("cluster", ""), j.get("spec", ""))
+            if is_5090:
+                if is_spot:
+                    if is_run:
+                        g5090_spot_run += g
+                    else:
+                        g5090_spot_start += g
+                else:
+                    if is_run:
+                        g5090_resv_run += g
+                    else:
+                        g5090_resv_start += g
+            else:
+                if is_spot:
+                    if is_run:
+                        h100_spot_run += g
+                    else:
+                        h100_spot_start += g
+                else:
+                    if is_run:
+                        h100_resv_run += g
+                    else:
+                        h100_resv_start += g
+
+        cci_running = sum(1 for a in p_cci if a["state"] in ACTIVE_STATES)
+        cci_gpus = sum(int(a.get("gpu") or 0) for a in p_cci if a["state"] in ACTIVE_STATES)
+        resv_used = h100_resv_run + h100_resv_start + g5090_resv_run + g5090_resv_start + cci_gpus
+        spot_run = h100_spot_run + g5090_spot_run
+        spot_start = h100_spot_start + g5090_spot_start
+
+        accounts_summary.append({
+            "profile": pname,
+            "username": uname,
+            "zone": p.get("zone", "cn-sh-01g"),
+            "reserved_limit": MEMBER_QUOTA["gpu"],
+            "reserved_used": resv_used,
+            "h100_resv_run": h100_resv_run,
+            "h100_resv_start": h100_resv_start,
+            "h100_spot_run": h100_spot_run,
+            "h100_spot_start": h100_spot_start,
+            "g5090_resv_run": g5090_resv_run,
+            "g5090_resv_start": g5090_resv_start,
+            "g5090_spot_run": g5090_spot_run,
+            "g5090_spot_start": g5090_spot_start,
+            "spot_running": spot_run,
+            "spot_starting": spot_start,
+            "running_jobs": running_jobs,
+            "starting_jobs": starting_jobs,
+            "active_jobs": running_jobs + starting_jobs,
+            "total_jobs": len(p_jobs),
+            "cci_running": cci_running,
+            "cci_total": len(p_cci),
+            "cci_gpus": cci_gpus,
+            "gpu_hours": jres.get("gpu_hours", 0.0),
+        })
+
+        if is_all or pname == exec_profile:
+            total_gpu_hours += float(jres.get("gpu_hours", 0.0))
+            for j in p_jobs:
+                nm = j.get("name") or ""
+                if nm and nm in seen_jobs:
+                    continue
+                if nm:
+                    seen_jobs.add(nm)
+                all_jobs.append(j)
+            for a in p_cci:
+                nm = a.get("name") or ""
+                if nm and nm in seen_cci:
+                    continue
+                if nm:
+                    seen_cci.add(nm)
+                all_cci.append(a)
+
+    def _ts(s: str) -> float:
+        if not s:
+            return 0.0
+        try:
+            return dt.datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+        except Exception:
+            return 0.0
+
+    all_jobs.sort(key=lambda j: (_state_sort_key(j.get("state", "")), -_ts(j.get("create_time", ""))))
+    all_cci.sort(key=lambda a: (_state_sort_key(a.get("state", "")), a.get("profile_name", ""), a.get("name", "")))
+
+    # Ensure own RUNNING jobs are always represented in workspace_running_acp
+    ws_seen = {j.get("name") for j in ws_acp["jobs"] if j.get("name")}
+    extra_mine = [j for j in all_jobs if j.get("state") == "RUNNING" and j.get("name") and j["name"] not in ws_seen]
+    if extra_mine:
+        ws_acp["jobs"] = extra_mine + ws_acp["jobs"]
+
+    # Quota totals for selected scope
+    scoped_accts = accounts_summary if is_all else [a for a in accounts_summary if a["profile"] == exec_profile]
+    quota_limit = {
+        "gpu": MEMBER_QUOTA["gpu"] * max(1, len(scoped_accts)),
+        "cpu": MEMBER_QUOTA["cpu"] * max(1, len(scoped_accts)),
+        "memory_gib": MEMBER_QUOTA["memory_gib"] * max(1, len(scoped_accts)),
+    }
+    quota_used = {
+        "gpu": sum(a["reserved_used"] for a in scoped_accts),
+        "spot_running": sum(a["spot_running"] for a in scoped_accts),
+        "spot_starting": sum(a["spot_starting"] for a in scoped_accts),
+        "cpu": sum(int(j.get("cpu") or 0) for j in all_jobs if j["state"] in ACTIVE_STATES) + sum(int(a.get("cpu") or 0) for a in all_cci if a["state"] in ACTIVE_STATES),
+        "memory_gib": sum(int(j.get("memory_gib") or 0) for j in all_jobs if j["state"] in ACTIVE_STATES) + sum(int(a.get("memory_gib") or 0) for a in all_cci if a["state"] in ACTIVE_STATES),
+    }
 
     # Build unified live pool_stats across all 6 known share-space pools
     cluster_usage_map = {c["name"]: c for c in clusters}
@@ -505,22 +731,24 @@ def fetch_overview(profile: str, workspace: str) -> dict[str, Any]:
     return {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "workspace": workspace,
+        "multi_account": len(profiles) > 1,
         "profile": prof_obj,
         "profiles": profiles,
-        "member_quota_limit": MEMBER_QUOTA,
+        "accounts_summary": accounts_summary,
+        "member_quota_limit": quota_limit,
         "member_quota_used": quota_used,
-        "recent_gpu_hours": jobs_info.get("gpu_hours", 0.0),
+        "recent_gpu_hours": round(total_gpu_hours, 2),
         "clusters": clusters,
         "pool_stats": pool_stats,
         "afs": afs,
-        "jobs": jobs_info["jobs"],
-        "jobs_ok": jobs_info["ok"],
-        "jobs_error": jobs_info["error"],
-        "cci": my_cci,
-        "cci_ok": cci_info["ok"],
-        "cci_error": cci_info["error"],
-        "workspace_running_acp": ws_acp["jobs"][:80],
-        "workspace_running_cci": ws_cci["apps"][:80],
+        "jobs": all_jobs,
+        "jobs_ok": jobs_ok,
+        "jobs_error": "; ".join(jobs_errors),
+        "cci": all_cci,
+        "cci_ok": cci_ok,
+        "cci_error": "; ".join(cci_errors),
+        "workspace_running_acp": ws_acp["jobs"][:120],
+        "workspace_running_cci": ws_cci["apps"][:120],
         "watchlist": watchlist,
         "watchlist_data": watched_data,
     }
@@ -567,7 +795,8 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         qs = parse_qs(parsed.query)
-        profile = (qs.get("profile") or ["default"])[0]
+        profile = LOCKED_PROFILE or (qs.get("profile") or ["all"])[0]
+        exec_profile = (LOCKED_PROFILE or "default") if (not profile or profile.lower() == "all") else profile
         workspace = (qs.get("workspace") or [DEFAULT_WORKSPACE])[0]
 
         if rel_path in ("/", "/index.html"):
@@ -590,10 +819,10 @@ class Handler(BaseHTTPRequestHandler):
             keyword = (qs.get("keyword") or [""])[0].strip()
             state = (qs.get("state") or [""])[0].strip().upper()
             if kind == "cci":
-                res = parse_cci_apps(profile, workspace, keyword=keyword or user, state=state, page_size=100)
+                res = parse_cci_apps(exec_profile, workspace, keyword=keyword or user, state=state, page_size=100)
                 self._send_json({"kind": "cci", **res})
             else:
-                res = parse_acp_jobs(profile, workspace, username=user, state=state, page_size=100)
+                res = parse_acp_jobs(exec_profile, workspace, username=user, state=state, page_size=100)
                 if keyword:
                     kw = keyword.lower()
                     res["jobs"] = [
@@ -613,7 +842,7 @@ class Handler(BaseHTTPRequestHandler):
             job_id = m.group(1)
             rc, out, err = run_sco(
                 ["acp", "jobs", "stream-logs", "--workspace-name", workspace, job_id],
-                profile=profile,
+                profile=exec_profile,
                 timeout=6.0,
             )
             lines = (out + ("\n" + err if err and err != "timeout" else "")).splitlines()
@@ -627,11 +856,11 @@ class Handler(BaseHTTPRequestHandler):
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
                 f_desc = ex.submit(
                     run_sco, ["acp", "jobs", "describe", "--workspace-name", workspace, "-o", "json", job_id],
-                    profile=profile, timeout=10.0,
+                    profile=exec_profile, timeout=10.0,
                 )
                 f_work = ex.submit(
                     run_sco, ["acp", "jobs", "get-workers", "--workspace-name", workspace, job_id],
-                    profile=profile, timeout=10.0,
+                    profile=exec_profile, timeout=10.0,
                 )
                 rc_d, out_d, err_d = f_desc.result()
                 rc_w, out_w, err_w = f_work.result()
@@ -649,7 +878,7 @@ class Handler(BaseHTTPRequestHandler):
             app_name = m.group(1)
             rc, out, err = run_sco(
                 ["cci", "apps", "describe", app_name, "--workspace-name", workspace, "-o", "yaml"],
-                profile=profile,
+                profile=exec_profile,
                 timeout=10.0,
             )
             self._send_json({"app_name": app_name, "ok": rc == 0, "yaml": out if rc == 0 else err})
@@ -665,7 +894,9 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         qs = parse_qs(parsed.query)
-        profile = (qs.get("profile") or ["default"])[0]
+        profile = LOCKED_PROFILE or (qs.get("profile") or ["default"])[0]
+        if not profile or profile.lower() == "all":
+            profile = LOCKED_PROFILE or "default"
         workspace = (qs.get("workspace") or [DEFAULT_WORKSPACE])[0]
 
         if rel_path == "/api/watchlist":
@@ -726,14 +957,18 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    global LOCKED_PROFILE
     parser = argparse.ArgumentParser(description="SLAI SenseCore Operations Dashboard")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8879)
     parser.add_argument("--path-prefix", default="", help="Optional secret path prefix, e.g. /d/<token>")
+    parser.add_argument("--profile", default="", help="Lock dashboard to a single sco profile (single-account mode)")
     args = parser.parse_args()
+    LOCKED_PROFILE = args.profile.strip()
     Handler.path_prefix = args.path_prefix.rstrip("/")
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"SLAI Dashboard listening on http://{args.host}:{args.port}{Handler.path_prefix}/", flush=True)
+    mode = f"single-profile={LOCKED_PROFILE}" if LOCKED_PROFILE else "auto (all configured sco profiles)"
+    print(f"SLAI Dashboard listening on http://{args.host}:{args.port}{Handler.path_prefix}/ [{mode}]", flush=True)
     srv.serve_forever()
 
 
