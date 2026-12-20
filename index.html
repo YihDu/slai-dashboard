@@ -3,74 +3,49 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SLAI 算力控制台</title>
+  <title>SLAI · SenseCore 算力台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Canvas & Elevation */
-      --bg: #F5F7FA;
+      --paper: #F9FAFB;
       --surface: #FFFFFF;
-      --surface-soft: #F8FAFC;
-      --surface-hover: #F1F5F9;
+      --subtle: #F3F4F6;
+      --ink: #111315;
+      --ink-2: #4B525C;
+      --ink-3: #868E99;
+      --ink-4: #B8BFC9;
+      --rule: #E6E8EC;
+      --rule-light: #F0F2F5;
+      --rule-strong: #CFD4DC;
 
-      /* Ink Hierarchy */
-      --ink: #0F172A;
-      --ink-2: #334155;
-      --ink-3: #64748B;
-      --ink-4: #94A3B8;
+      /* Surgical Signal Colors */
+      --live: #0E8A5F;
+      --live-bg: #EAF7F2;
+      --resv: #1849A9;
+      --resv-bg: #EEF3FC;
+      --queue: #B5620A;
+      --queue-bg: #FEF5E7;
+      --err: #C4322B;
+      --err-bg: #FDEEEC;
 
-      /* Borders & Shadows */
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 28px -8px rgba(15, 23, 42, 0.09);
+      /* Quiet Account Dot Signals */
+      --acct-0: #1849A9; --acct-0-bg: #EEF3FC;
+      --acct-1: #0E8A5F; --acct-1-bg: #EAF7F2;
+      --acct-2: #6941C6; --acct-2-bg: #F4F0FD;
+      --acct-3: #B5620A; --acct-3-bg: #FEF5E7;
+      --acct-4: #C11574; --acct-4-bg: #FDF2FA;
 
-      /* Sidebar Dark Slate */
-      --rail-bg: #0B1120;
-      --rail-border: rgba(255, 255, 255, 0.08);
-      --rail-ink: #F8FAFC;
-      --rail-muted: #94A3B8;
-      --rail-hover: rgba(255, 255, 255, 0.06);
-      --rail-active: rgba(255, 255, 255, 0.11);
-
-      /* Semantic Palette */
-      --accent: #2563EB;
-      --accent-soft: #EFF6FF;
-      --accent-hover: #1D4ED8;
-      --live: #059669;
-      --live-soft: #ECFDF5;
-      --live-ring: rgba(5, 150, 105, 0.22);
-      --queue: #D97706;
-      --queue-soft: #FFFBEB;
-      --queue-ring: rgba(217, 119, 6, 0.25);
-      --danger: #DC2626;
-      --danger-soft: #FEF2F2;
-      --danger-ring: rgba(220, 38, 38, 0.22);
-      --violet: #7C3AED;
-      --violet-soft: #F5F3FF;
-
-      /* Account Accents (by index) */
-      --acct-0: #2563EB; --acct-0-bg: #EFF6FF;
-      --acct-1: #0D9488; --acct-1-bg: #F0FDFA;
-      --acct-2: #7C3AED; --acct-2-bg: #F5F3FF;
-      --acct-3: #D97706; --acct-3-bg: #FFFBEB;
-      --acct-4: #DB2777; --acct-4-bg: #FDF2F8;
-
-      --sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --radius-lg: 16px;
-      --radius-md: 11px;
-      --radius-sm: 8px;
+      --sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; }
+    html, body { margin: 0; padding: 0; }
     body {
       font-family: var(--sans);
-      background: var(--bg);
+      background: var(--paper);
       color: var(--ink);
       font-size: 14px;
       line-height: 1.55;
@@ -79,194 +54,123 @@
     body.single-account .multi-only { display: none !important; }
     code, .mono { font-family: var(--mono); font-size: 12px; }
     .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-    /* Shell */
-    .shell {
-      display: grid;
-      grid-template-columns: 244px minmax(0, 1fr);
-      min-height: 100vh;
-    }
-
-    /* Dark Studio Navigation Rail */
-    aside.rail {
-      background: var(--rail-bg);
-      color: var(--rail-ink);
-      padding: 22px 14px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    /* Top Translucent Navigation Bar (full horizontal breathing room) */
+    header.topbar {
       position: sticky;
       top: 0;
-      height: 100vh;
-      border-right: 1px solid rgba(15, 23, 42, 0.25);
+      z-index: 30;
+      height: 58px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
     }
-    .rail-brand {
-      padding: 2px 10px 20px;
-      border-bottom: 1px solid var(--rail-border);
-    }
-    .rail-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-    .logo-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
-      display: grid;
-      place-items: center;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
-      flex-shrink: 0;
-    }
-    .rail-sub {
-      font-size: 12px;
-      color: var(--rail-muted);
-      margin-top: 6px;
-      padding-left: 36px;
-    }
-
-    nav.rail-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 16px;
-    }
-    .nav-btn {
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
-      text-align: left;
-      background: transparent;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .brand-ws {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    nav.topnav {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-btn {
+      position: relative;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 13px;
       border: none;
-      border-radius: 9px;
-      padding: 10px 12px;
+      background: transparent;
       font-family: var(--sans);
       font-size: 13.5px;
       font-weight: 500;
-      color: var(--rail-muted);
+      color: var(--ink-2);
       cursor: pointer;
-      transition: background 0.14s, color 0.14s;
+      white-space: nowrap;
+      transition: color 0.14s;
     }
-    .nav-btn:hover { background: var(--rail-hover); color: #F1F5F9; }
-    .nav-btn.active {
-      background: var(--rail-active);
-      color: #FFFFFF;
-      font-weight: 600;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active { color: var(--ink); font-weight: 600; }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 2px 2px 0 0;
     }
     .nav-count {
       font-family: var(--mono);
       font-size: 11px;
-      font-weight: 500;
-      padding: 2px 7px;
+      color: var(--ink-3);
+      background: var(--subtle);
+      padding: 1px 6px;
       border-radius: 99px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #CBD5E1;
     }
-    .nav-btn.active .nav-count {
-      background: rgba(59, 130, 246, 0.28);
-      color: #BFDBFE;
-    }
+    .nav-btn.active .nav-count { background: var(--ink); color: #FFFFFF; }
 
-    .rail-foot {
-      border-top: 1px solid var(--rail-border);
-      padding: 16px 8px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 12.5px;
-      color: var(--rail-muted);
-    }
-    .rail-field label {
-      display: block;
-      font-size: 11.5px;
-      color: var(--rail-muted);
-      margin-bottom: 5px;
-    }
-    .rail select {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #F8FAFC;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-    }
-    .rail select option { background: #0F172A; color: #F8FAFC; }
-    .rail-status {
+    .top-right {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--rail-muted);
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10B981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      gap: 12px;
       flex-shrink: 0;
     }
-    .live-dot.err {
-      background: #EF4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-3);
+      font-family: var(--mono);
     }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live);
+    }
+    .live-dot.err { background: var(--err); }
 
-    /* Main Workspace */
-    main.workspace {
-      padding: 28px 40px 80px;
-      max-width: 1440px;
-      width: 100%;
+    /* Main Fluid Container */
+    main.page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 32px 88px;
     }
     .view { display: none; }
     .view.active { display: block; }
-
-    .page-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .page-head h1 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-    .page-head p {
-      margin: 5px 0 0;
-      color: var(--ink-3);
-      font-size: 13.5px;
-    }
-    .head-actions { display: flex; align-items: center; gap: 10px; }
-    .scope-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 99px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--ink-2);
-      box-shadow: var(--shadow-sm);
-    }
 
     /* Controls */
     select, input[type="text"] {
@@ -274,252 +178,269 @@
       font-size: 13px;
       color: var(--ink);
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 8px 11px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 8px;
+      padding: 7px 11px;
       outline: none;
     }
-    select:focus, input[type="text"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    select:focus, input[type="text"]:focus { border-color: var(--ink); }
+    select.top-sel {
+      padding: 5px 9px;
+      font-size: 12.5px;
+      border-color: var(--rule);
+      background: var(--paper);
     }
     button.btn {
       font-family: var(--sans);
       font-size: 13px;
       font-weight: 500;
-      border-radius: var(--radius-sm);
-      padding: 8px 14px;
+      border-radius: 8px;
+      padding: 7px 14px;
       cursor: pointer;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--rule-strong);
       background: var(--surface);
       color: var(--ink);
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+      transition: background 0.12s, border-color 0.12s;
     }
-    button.btn:hover { background: var(--surface-soft); border-color: rgba(15, 23, 42, 0.22); }
-    button.btn-primary {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #FFFFFF;
-      box-shadow: var(--shadow-sm);
-    }
-    button.btn-primary:hover { background: #1E293B; border-color: #1E293B; }
-    button.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
-    button.btn-ghost {
-      border-color: transparent;
+    button.btn:hover { background: var(--subtle); }
+    button.btn-primary { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    button.btn-primary:hover { background: #262A30; border-color: #262A30; }
+    button.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+    button.btn-link {
+      border: none;
       background: transparent;
       color: var(--ink-2);
+      padding: 4px 8px;
+      font-size: 12.5px;
     }
-    button.btn-ghost:hover { background: var(--surface-hover); color: var(--ink); border-color: transparent; }
-    button.btn-danger {
-      background: var(--danger-soft);
-      border-color: var(--danger-ring);
-      color: var(--danger);
-    }
-    button.btn-danger:hover { background: #FEE2E2; }
-    button.btn-ok {
-      background: var(--live-soft);
-      border-color: var(--live-ring);
-      color: var(--live);
-    }
-    button.btn-ok:hover { background: #D1FAE5; }
+    button.btn-link:hover { background: var(--subtle); color: var(--ink); }
+    button.btn-danger { background: var(--err-bg); border-color: transparent; color: var(--err); }
+    button.btn-danger:hover { background: #FAD8D4; }
+    button.btn-ok { background: var(--live-bg); border-color: transparent; color: var(--live); }
+    button.btn-ok:hover { background: #D3EFE4; }
 
-    /* Top 4 Hero KPI Cards */
-    .kpi-grid {
+    /* HERO: Architectural Fleet Telemetry Band (ONE bold memorable centerpiece) */
+    .hero-band {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      grid-template-columns: minmax(320px, 1.1fr) minmax(320px, 1fr);
+      gap: 36px;
+      align-items: end;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
     }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
+    .hero-figure-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .hero-big {
+      font-family: var(--mono);
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .hero-unit {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .hero-subline {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .hero-stat strong {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--ink);
+      margin-left: 4px;
+    }
+    .hero-stat strong.c-resv { color: var(--resv); }
+    .hero-stat strong.c-live { color: var(--live); }
+    .hero-stat strong.c-queue { color: var(--queue); }
+
+    /* Hardware-Inspired Live GPU Matrix Strip */
+    .fleet-matrix-box {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
+      justify-self: end;
+      width: 100%;
+      max-width: 560px;
     }
-    .kpi-head {
+    .matrix-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 500;
+      align-items: baseline;
+      font-size: 12px;
       color: var(--ink-3);
     }
-    .kpi-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .kpi-big {
-      font-family: var(--mono);
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      color: var(--ink);
-    }
-    .kpi-big.live { color: var(--live); }
-    .kpi-big.accent { color: var(--accent); }
-    .kpi-big.queue { color: var(--queue); }
-    .kpi-unit { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--ink-3); margin-left: 5px; }
-    .kpi-foot { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
-    /* Account Cards Grid (6 Explicit Metrics: H100 标准/闲时, 5090 标准/闲时, ACP 总数, CCI 运行) */
-    .section-label {
+    .gpu-cells {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 0 0 12px;
+      flex-wrap: wrap;
+      gap: 5px;
     }
-    .section-label h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-      letter-spacing: -0.01em;
+    .g-cell {
+      width: 13px;
+      height: 22px;
+      border-radius: 3px;
+      transition: opacity 0.15s;
     }
-    .section-label span { font-size: 12.5px; color: var(--ink-3); }
-
-    .acct-cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
+    .g-cell.resv { background: var(--resv); }
+    .g-cell.spot-run { background: var(--live); }
+    .g-cell.spot-wait {
+      background: var(--queue-bg);
+      border: 1.5px solid #D9822B;
     }
-    body.single-account .acct-cards {
-      grid-template-columns: 1fr;
-    }
-    .acct-card {
+    .g-cell.free {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 18px 16px;
-      box-shadow: var(--shadow-card);
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      border: 1px dashed var(--rule-strong);
     }
-    .acct-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--card-accent, var(--accent));
-      opacity: 0.85;
-    }
-    .acct-card:hover {
-      box-shadow: var(--shadow-hover);
-      border-color: var(--border-strong);
-    }
-    .acct-card.selected {
-      border-color: var(--card-accent, var(--accent));
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12), var(--shadow-card);
-    }
-    body.single-account .acct-card { cursor: default; }
-    body.single-account .acct-card:hover { box-shadow: var(--shadow-card); border-color: var(--border); }
-
-    .acct-head {
+    .matrix-legend {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+    .m-leg { display: inline-flex; align-items: center; gap: 6px; }
+    .m-sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .m-sw.resv { background: var(--resv); }
+    .m-sw.spot-run { background: var(--live); }
+    .m-sw.spot-wait { background: var(--queue-bg); border: 1.5px solid #D9822B; }
+
+    /* Account Cards: Editorial 3x2 Typographic Ledger (ZERO box-in-box clutter) */
+    .section-head {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      gap: 16px;
       margin-bottom: 14px;
     }
-    .acct-title-group { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .acct-avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .section-head span { font-size: 12.5px; color: var(--ink-3); }
+
+    .acct-grid {
       display: grid;
-      place-items: center;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+    body.single-account .acct-grid { grid-template-columns: 1fr; }
+
+    .acct-sheet {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 20px 22px 18px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .acct-sheet:hover { border-color: var(--rule-strong); }
+    .acct-sheet.selected {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    body.single-account .acct-sheet { cursor: default; }
+    body.single-account .acct-sheet:hover { border-color: var(--rule); }
+
+    .acct-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule-light);
+      margin-bottom: 14px;
+    }
+    .acct-id { display: flex; align-items: center; gap: 10px; }
+    .acct-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .acct-name { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .acct-uid { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+    .acct-badge {
       font-family: var(--mono);
       font-size: 12px;
-      font-weight: 700;
-      color: var(--card-accent, var(--accent));
-      background: var(--card-accent-bg, var(--accent-soft));
-      flex-shrink: 0;
-    }
-    .acct-name { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-    .acct-uid { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
-    .acct-live-pill {
-      font-family: var(--mono);
-      font-size: 11.5px;
       font-weight: 600;
-      padding: 4px 9px;
+      padding: 3px 10px;
       border-radius: 99px;
-      background: var(--live-soft);
+      background: var(--live-bg);
       color: var(--live);
       white-space: nowrap;
     }
-    .acct-live-pill.idle { background: var(--surface-hover); color: var(--ink-3); }
+    .acct-badge.idle { background: var(--subtle); color: var(--ink-3); }
 
-    /* 2x3 Clean Inner Metric Tiles (6 explicit categories) */
-    .acct-tile-grid {
+    /* Clean 3x2 Hairline Matrix: Col1=标准, Col2=闲时, Col3=任务 */
+    .acct-matrix {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 16px;
+      column-gap: 14px;
     }
-    body.single-account .acct-tile-grid {
+    body.single-account .acct-matrix {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
-    .m-tile {
-      background: var(--surface-soft);
-      border: 1px solid rgba(15, 23, 42, 0.045);
-      border-radius: 10px;
-      padding: 9px 11px;
+    .am-cell {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      padding-right: 10px;
+      border-right: 1px solid var(--rule-light);
     }
-    .m-tile-lbl {
+    .am-cell:nth-child(3n), .am-cell:last-child { border-right: none; padding-right: 0; }
+    body.single-account .am-cell { border-right: 1px solid var(--rule-light); padding-right: 14px; }
+    body.single-account .am-cell:last-child { border-right: none; }
+
+    .am-label {
       font-size: 11.5px;
       font-weight: 500;
       color: var(--ink-3);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      white-space: nowrap;
     }
-    .m-tile-tag {
-      font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-    .tag-resv { background: var(--accent-soft); color: var(--accent); }
-    .tag-spot { background: var(--queue-soft); color: var(--queue); }
-    .m-tile-val {
+    .am-num {
       font-family: var(--mono);
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
       color: var(--ink);
+    }
+    .am-num.zero { color: var(--ink-4); font-weight: 400; }
+    .am-num.c-resv { color: var(--resv); }
+    .am-num.c-live { color: var(--live); }
+    .am-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
       line-height: 1.25;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex-wrap: wrap;
+      min-height: 14px;
     }
-    .m-tile-val.zero { color: var(--ink-4); font-weight: 500; }
-    .m-tile-val .v-live { color: var(--live); }
-    .m-tile-val .v-resv { color: var(--accent); }
-    .m-tile-val .v-wait { font-size: 12px; font-weight: 600; color: var(--queue); }
-    .m-tile-val .v-sub { font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+    .am-sub.c-queue { color: var(--queue); font-weight: 500; }
 
-    /* Elevated Content Panels */
-    .panel {
+    /* Clean Content Sections (Quiet Framing) */
+    .sheet {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px 22px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-card);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
     }
-    .panel-head {
+    .sheet-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -527,16 +448,22 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    .panel-head h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-      letter-spacing: -0.015em;
-    }
-    .panel-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); }
+    .sheet-head h2 { margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; }
+    .sheet-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); }
 
-    /* Segmented Filter Controls */
+    /* Sub-page Title */
+    .subpage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .subpage-head h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+    .subpage-head p { margin: 5px 0 0; color: var(--ink-3); font-size: 13.5px; }
+
+    /* Segmented Tabs & Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -548,39 +475,33 @@
     .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .seg {
       display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--subtle);
       padding: 3px;
-      border-radius: 9px;
+      border-radius: 8px;
       gap: 2px;
     }
     .seg button {
       border: none;
       background: transparent;
-      color: var(--ink-3);
+      color: var(--ink-2);
       padding: 5px 11px;
-      border-radius: 7px;
+      border-radius: 6px;
       font-family: var(--sans);
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.12s, color 0.12s;
     }
     .seg button:hover { color: var(--ink); }
     .seg button.active {
       background: var(--surface);
       color: var(--ink);
       font-weight: 600;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 2px rgba(17, 19, 21, 0.08);
     }
 
-    /* Clean Rounded Table Container */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
+    /* Clean Architectural Tables */
+    .table-wrap { overflow-x: auto; }
     .ov-scroll-wrap { max-height: 460px; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     thead th {
@@ -588,144 +509,111 @@
       top: 0;
       z-index: 2;
       text-align: left;
-      padding: 11px 14px;
+      padding: 10px 12px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--ink-3);
-      background: var(--surface-soft);
-      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      border-bottom: 1px solid var(--rule);
       white-space: nowrap;
     }
     td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--rule-light);
       vertical-align: middle;
     }
     tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: var(--surface-soft); }
-    tbody tr.row-starting { background: rgba(255, 251, 235, 0.45); }
-    tbody tr.row-starting:hover { background: #FFFBEB; }
+    tbody tr:hover { background: var(--paper); }
+    tbody tr.row-starting td:first-child { box-shadow: inset 2px 0 0 0 #D9822B; }
 
     .primary-cell { font-weight: 600; color: var(--ink); line-height: 1.35; }
     .sub-cell { font-size: 12px; color: var(--ink-3); margin-top: 2px; line-height: 1.35; }
     .row-actions { display: flex; gap: 4px; white-space: nowrap; }
 
-    /* Pills & Badges */
-    .acct-tag {
+    /* Tags & Status */
+    .acct-inline {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: 11.5px;
+      gap: 7px;
       font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
       white-space: nowrap;
     }
-    .acct-tag .dot-sm { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .acct-tag.acct-c0 { background: var(--acct-0-bg); color: var(--acct-0); }
-    .acct-tag.acct-c0 .dot-sm { background: var(--acct-0); }
-    .acct-tag.acct-c1 { background: var(--acct-1-bg); color: var(--acct-1); }
-    .acct-tag.acct-c1 .dot-sm { background: var(--acct-1); }
-    .acct-tag.acct-c2 { background: var(--acct-2-bg); color: var(--acct-2); }
-    .acct-tag.acct-c2 .dot-sm { background: var(--acct-2); }
-    .acct-tag.acct-c3 { background: var(--acct-3-bg); color: var(--acct-3); }
-    .acct-tag.acct-c3 .dot-sm { background: var(--acct-3); }
-    .acct-tag.acct-c4 { background: var(--acct-4-bg); color: var(--acct-4); }
-    .acct-tag.acct-c4 .dot-sm { background: var(--acct-4); }
-
+    .acct-inline .dot-sm { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .qtype-tag {
       display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
+      padding: 1px 6px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 600;
-      vertical-align: middle;
       margin-left: 6px;
+      vertical-align: middle;
     }
-    .qtype-RESERVED { background: var(--accent-soft); color: var(--accent); }
-    .qtype-SPOT { background: var(--queue-soft); color: var(--queue); }
+    .qtype-RESERVED { background: var(--resv-bg); color: var(--resv); }
+    .qtype-SPOT { background: var(--queue-bg); color: var(--queue); }
 
-    .status-cell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .status-wrap { display: inline-flex; align-items: center; gap: 7px; }
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
+      gap: 5px;
+      padding: 2px 9px;
       border-radius: 99px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
     }
-    .badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-    .st-RUNNING { background: var(--live-soft); color: var(--live); }
+    .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .st-RUNNING { background: var(--live-bg); color: var(--live); }
     .st-STARTING, .st-RECOVERING, .st-PENDING, .st-CREATING, .st-QUEUING, .st-SUBMITTED, .st-WAITING {
-      background: var(--queue-soft); color: var(--queue);
+      background: var(--queue-bg); color: var(--queue);
     }
-    .st-SUCCEEDED { background: var(--accent-soft); color: var(--accent); }
-    .st-FAILED { background: var(--danger-soft); color: var(--danger); }
-    .st-STOPPED, .st-SUSPENDED, .st-UNKNOWN { background: var(--surface-hover); color: var(--ink-3); }
-    .status-note { font-size: 11px; color: var(--ink-3); padding-left: 4px; }
+    .st-SUCCEEDED { background: var(--resv-bg); color: var(--resv); }
+    .st-FAILED { background: var(--err-bg); color: var(--err); }
+    .st-STOPPED, .st-SUSPENDED, .st-UNKNOWN { background: var(--subtle); color: var(--ink-3); }
+    .status-hint { font-size: 11.5px; color: var(--ink-3); }
 
-    /* Callout Legend */
-    .callout-note {
+    .note-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 22px;
+      gap: 8px 20px;
       padding: 10px 14px;
       margin-bottom: 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: var(--paper);
+      border-radius: 8px;
       font-size: 12.5px;
       color: var(--ink-2);
     }
 
     /* Meters */
-    .meter-bar {
-      height: 6px;
-      background: var(--surface-hover);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .meter-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+    .meter-bar { height: 5px; background: var(--subtle); border-radius: 99px; overflow: hidden; }
+    .meter-fill { height: 100%; background: var(--ink); border-radius: 99px; }
     .meter-fill.warn { background: var(--queue); }
-    .meter-fill.err { background: var(--danger); }
-    .pool-idle-num { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--live); }
-    .pool-idle-num.zero { color: var(--danger); }
+    .meter-fill.err { background: var(--err); }
+    .pool-idle-num { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--live); }
+    .pool-idle-num.zero { color: var(--err); }
     .pool-idle-num.live { color: var(--ink); font-size: 13px; }
-    .pool-total-num { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
 
     /* Guide / Watchlist / Drawer */
     .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .topo-wrap {
       width: 100%;
       overflow-x: auto;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
       padding: 14px;
     }
     .topo-svg { width: 100%; min-width: 780px; height: auto; display: block; }
     .topo-node { cursor: pointer; }
-    .topo-node:hover rect { stroke: var(--accent); stroke-width: 1.8; }
+    .topo-node:hover rect { stroke: var(--ink); stroke-width: 1.8; }
 
-    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .concept-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-    }
-    .concept-box h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--accent); }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .concept-box { padding: 16px 18px; background: var(--paper); border-radius: 10px; }
+    .concept-box h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
     .concept-box p { margin: 0 0 6px; font-size: 13px; color: var(--ink-2); }
     .concept-box p:last-child { margin-bottom: 0; }
 
@@ -737,22 +625,17 @@
     }
     .pick-btn {
       text-align: left;
-      background: var(--surface-soft);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 9px;
       padding: 12px 14px;
       cursor: pointer;
     }
-    .pick-btn:hover { border-color: var(--border-strong); }
-    .pick-btn.active { background: var(--accent-soft); border-color: var(--accent); }
+    .pick-btn:hover { border-color: var(--rule-strong); }
+    .pick-btn.active { background: var(--surface); border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
     .pick-title { font-weight: 600; font-size: 13.5px; color: var(--ink); }
-    .pick-meta { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
-    .pick-result {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-    }
+    .pick-meta { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .pick-result { background: var(--paper); border-radius: 10px; padding: 16px 18px; }
     .pick-specs { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 12px; font-size: 13px; }
     .pick-specs span { color: var(--ink-3); margin-right: 6px; }
 
@@ -761,21 +644,21 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 11px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border-strong);
+      padding: 5px 11px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
       border-radius: 99px;
       font-size: 12.5px;
     }
-    .chip button { border: none; background: transparent; color: var(--ink-3); cursor: pointer; padding: 0 2px; font-size: 12px; }
-    .chip button:hover { color: var(--danger); }
+    .chip button { border: none; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 12px; }
+    .chip button:hover { color: var(--err); }
 
     pre.cmd {
       margin: 10px 0 0;
       padding: 14px 16px;
-      background: #0B1120;
-      color: #E2E8F0;
-      border-radius: var(--radius-md);
+      background: #14171A;
+      color: #E6E9EE;
+      border-radius: 9px;
       font-family: var(--mono);
       font-size: 12px;
       line-height: 1.6;
@@ -785,7 +668,7 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(11, 17, 32, 0.5);
+      background: rgba(17, 19, 21, 0.42);
       backdrop-filter: blur(2px);
       display: none;
       justify-content: flex-end;
@@ -798,11 +681,11 @@
       background: var(--surface);
       display: flex;
       flex-direction: column;
-      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.22);
+      box-shadow: -12px 0 36px rgba(17, 19, 21, 0.18);
     }
     .drawer-head {
       padding: 16px 22px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--rule);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -813,8 +696,8 @@
       flex: 1;
       overflow: auto;
       padding: 18px 22px;
-      background: #0B1120;
-      color: #E2E8F0;
+      background: #14171A;
+      color: #E6E9EE;
       font-family: var(--mono);
       font-size: 12px;
       line-height: 1.6;
@@ -826,12 +709,11 @@
       position: fixed;
       bottom: 22px;
       right: 24px;
-      background: #0B1120;
+      background: var(--ink);
       color: #FFFFFF;
-      padding: 11px 18px;
-      border-radius: 10px;
+      padding: 10px 16px;
+      border-radius: 8px;
       font-size: 13px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
@@ -840,526 +722,443 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 1220px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .acct-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      body.single-account .acct-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1120px) {
+      .hero-band { grid-template-columns: 1fr; gap: 20px; }
+      .fleet-matrix-box { justify-self: start; max-width: none; }
+      .acct-grid { grid-template-columns: 1fr; }
+      body.single-account .acct-matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-    @media (max-width: 960px) {
-      .shell { grid-template-columns: 1fr; }
-      aside.rail { position: static; height: auto; }
-      .acct-cards, .split-2, .concept-grid { grid-template-columns: 1fr; }
-      body.single-account .acct-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      main.workspace { padding: 20px 16px 56px; }
+    @media (max-width: 820px) {
+      .topbar-inner { padding: 0 16px; gap: 12px; }
+      .brand-ws, .sync-pill { display: none; }
+      main.page { padding: 20px 16px 64px; }
+      .split-2, .concept-grid { grid-template-columns: 1fr; }
+      body.single-account .acct-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
 
-<div class="shell">
-  <aside class="rail">
-    <div>
-      <div class="rail-brand">
-        <div class="rail-logo"><span class="logo-badge">SL</span>SLAI SenseCore</div>
-        <div class="rail-sub" id="railWorkspace">share-space</div>
-      </div>
-
-      <nav class="rail-nav" id="railNav">
-        <button class="nav-btn active" data-view="overview">
-          <span>算力总览</span>
-        </button>
-        <button class="nav-btn" data-view="acp">
-          <span>ACP 任务</span>
-          <span class="nav-count" id="cntAcp">0</span>
-        </button>
-        <button class="nav-btn" data-view="cci">
-          <span>CCI 容器</span>
-          <span class="nav-count" id="cntCci">0</span>
-        </button>
-        <button class="nav-btn" data-view="team">
-          <span>全空间与队友</span>
-          <span class="nav-count" id="cntTeam">0</span>
-        </button>
-        <button class="nav-btn" data-view="guide">
-          <span>算力池选型手册</span>
-        </button>
-        <button class="nav-btn" data-view="setup">
-          <span>多账号配置</span>
-        </button>
-      </nav>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-name">SLAI SenseCore</span>
+      <span class="brand-ws" id="railWorkspace">share-space</span>
     </div>
 
-    <div class="rail-foot">
-      <div class="rail-field multi-only">
-        <label for="profileSel">账号范围</label>
-        <select id="profileSel"></select>
-      </div>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-        <input type="checkbox" id="autoRefresh" checked />
-        <span>每 15 秒自动刷新</span>
-      </label>
-      <div class="rail-status">
+    <nav class="topnav" id="railNav">
+      <button class="nav-btn active" data-view="overview">总览</button>
+      <button class="nav-btn" data-view="acp">ACP 任务 <span class="nav-count" id="cntAcp">0</span></button>
+      <button class="nav-btn" data-view="cci">CCI 容器 <span class="nav-count" id="cntCci">0</span></button>
+      <button class="nav-btn" data-view="team">全空间 <span class="nav-count" id="cntTeam">0</span></button>
+      <button class="nav-btn" data-view="guide">选型手册</button>
+      <button class="nav-btn" data-view="setup">多账号</button>
+    </nav>
+
+    <div class="top-right">
+      <select id="profileSel" class="top-sel multi-only" aria-label="账号范围"></select>
+      <span class="sync-pill" title="每 15 秒自动刷新">
         <span class="live-dot" id="liveDot"></span>
-        <span id="statusText">正在连接集群</span>
+        <span id="statusText">--:--:--</span>
+      </span>
+      <button class="btn btn-sm" onclick="refresh()">刷新</button>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <!-- VIEW 1: OVERVIEW -->
+  <section class="view active" id="view-overview">
+    <div class="hero-band">
+      <div id="heroLeft">
+        <div class="hero-figure-row">
+          <span class="hero-big">-</span>
+          <span class="hero-unit">正在读取集群</span>
+        </div>
+      </div>
+      <div class="fleet-matrix-box" id="fleetMatrix"></div>
+    </div>
+
+    <!-- 3 Account Sheets with exact 6 fields: H100 标准/闲时, 5090 标准/闲时, ACP 总数, CCI 运行 -->
+    <div class="section-head">
+      <h2 id="ovAcctTitle">账号用卡明细</h2>
+      <span class="multi-only">点击任意账号卡片筛选其 ACP 任务</span>
+    </div>
+    <div class="acct-grid" id="ovAcctGrid"></div>
+
+    <!-- Active ACP -->
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="ovAcpTitle">活跃 ACP 任务</h2>
+          <p class="sheet-desc">正在计算的卡置顶，排队等卡（STARTING）不扣配额不计费</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="seg" id="ovAcpSeg">
+            <button class="active" data-ov="ALL" id="ovTabAll">全部活跃</button>
+            <button data-ov="RUNNING" id="ovTabRun">仅运行中</button>
+            <button data-ov="STARTING" id="ovTabStart">排队中</button>
+          </div>
+          <button class="btn btn-sm" onclick="switchView('acp')">全部历史</button>
+        </div>
+      </div>
+      <div class="table-wrap ov-scroll-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="multi-only">账号</th>
+              <th>任务名称</th>
+              <th>算力池与配额</th>
+              <th>资源</th>
+              <th>状态</th>
+              <th>耗时</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="ovAcpBody"><tr><td colspan="7" class="sub-cell">正在读取</td></tr></tbody>
+        </table>
       </div>
     </div>
-  </aside>
 
-  <main class="workspace">
-    <!-- VIEW 1: OVERVIEW -->
-    <section class="view active" id="view-overview">
-      <div class="page-head">
+    <!-- CCI -->
+    <div class="sheet">
+      <div class="sheet-head">
         <div>
-          <h1 id="ovTitle">算力总览</h1>
-          <p id="ovSub">实时查看算力池余量、各账号用卡分布，以及当前活跃的 ACP 与 CCI 任务。</p>
+          <h2 id="ovCciTitle">CCI 容器</h2>
+          <p class="sheet-desc">交互式开发机，已停止容器不占 GPU 配额</p>
         </div>
-        <div class="head-actions">
-          <span class="scope-pill mono" id="rackAccount">-</span>
-          <button class="btn btn-primary" onclick="refresh()">刷新</button>
-        </div>
+        <button class="btn btn-sm" onclick="switchView('cci')">管理容器</button>
       </div>
-
-      <!-- 4 Clean Hero KPIs -->
-      <div class="kpi-grid" id="summaryMetrics">
-        <div class="kpi-card"><div class="kpi-head">正在加载</div><div class="kpi-big">-</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="multi-only">账号</th>
+              <th>容器名称</th>
+              <th>算力池</th>
+              <th>资源</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="ovCciBody"><tr><td colspan="6" class="sub-cell">正在读取</td></tr></tbody>
+        </table>
       </div>
+    </div>
 
-      <!-- Account Breakdown Cards (6 Explicit Slots: H100 标准/闲时, 5090 标准/闲时, ACP 总数, CCI 运行) -->
-      <div class="section-label">
-        <h2 id="ovAcctTitle">账号用卡明细</h2>
-        <span class="multi-only">点击任意卡片直达该账号 ACP 任务</span>
-      </div>
-      <div class="acct-cards" id="ovAcctGrid"></div>
-
-      <!-- Active ACP -->
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 id="ovAcpTitle">活跃 ACP 任务</h2>
-            <p class="panel-desc">运行中置顶展示，可一键只看正在计算的卡或排队中的闲时任务</p>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <div class="seg" id="ovAcpSeg">
-              <button class="active" data-ov="ALL" id="ovTabAll">全部活跃</button>
-              <button data-ov="RUNNING" id="ovTabRun">仅 RUNNING</button>
-              <button data-ov="STARTING" id="ovTabStart">仅排队 STARTING</button>
-            </div>
-            <button class="btn btn-sm" onclick="switchView('acp')">查看全部</button>
-          </div>
-        </div>
-        <div class="table-wrap ov-scroll-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="multi-only">账号</th>
-                <th>任务名称</th>
-                <th>算力池与配额</th>
-                <th>资源</th>
-                <th>状态</th>
-                <th>耗时</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="ovAcpBody"><tr><td colspan="7" class="sub-cell">正在读取</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- CCI -->
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2 id="ovCciTitle">CCI 容器</h2>
-            <p class="panel-desc">交互式开发机状态（已停止容器不占 GPU 配额）</p>
-          </div>
-          <button class="btn btn-sm" onclick="switchView('cci')">管理容器</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="multi-only">账号</th>
-                <th>容器名称</th>
-                <th>算力池</th>
-                <th>资源</th>
-                <th>状态</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="ovCciBody"><tr><td colspan="6" class="sub-cell">正在读取</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Pools -->
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>可用算力池实时余量</h2>
-            <p class="panel-desc">已验证可用的 6 个 share-space 算力池</p>
-          </div>
-          <button class="btn btn-sm" onclick="switchView('guide')">选型手册</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>算力池</th>
-                <th>用途建议</th>
-                <th style="width:270px">实时余量 / 在跑情况</th>
-                <th>常用规格</th>
-              </tr>
-            </thead>
-            <tbody id="overviewPoolBody">
-              <tr><td colspan="4" class="sub-cell">正在读取实时卡池余量</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 2: ACP -->
-    <section class="view" id="view-acp">
-      <div class="page-head">
+    <!-- Pools -->
+    <div class="sheet">
+      <div class="sheet-head">
         <div>
-          <h1 id="acpPageTitle">ACP 任务</h1>
-          <p id="acpPageSub">查看标准卡（RESERVED）与闲时卡（SPOT）任务，支持实时日志、详情与启停。</p>
+          <h2>可用算力池实时余量</h2>
+          <p class="sheet-desc">share-space 已验证可用的 6 个算力池</p>
         </div>
-        <div class="head-actions">
-          <button class="btn btn-primary" onclick="refresh()">刷新</button>
+        <button class="btn btn-sm" onclick="switchView('guide')">选型手册</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>算力池</th>
+              <th>用途建议</th>
+              <th style="width:280px">实时余量 / 在跑情况</th>
+              <th>常用规格</th>
+            </tr>
+          </thead>
+          <tbody id="overviewPoolBody">
+            <tr><td colspan="4" class="sub-cell">正在读取</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ACP -->
+  <section class="view" id="view-acp">
+    <div class="subpage-head">
+      <div>
+        <h1 id="acpPageTitle">ACP 任务</h1>
+        <p id="acpPageSub">查看标准资源（RESERVED）与闲时资源（SPOT）任务，支持实时日志、详情与启停。</p>
+      </div>
+      <button class="btn btn-primary" onclick="refresh()">刷新列表</button>
+    </div>
+
+    <div class="acct-grid" id="acpAcctGrid"></div>
+
+    <div class="sheet">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <div class="seg multi-only" id="acpAcctSeg"></div>
+          <div class="seg" id="acpQuotaSeg">
+            <button class="active" data-quota="ALL">全部配额</button>
+            <button data-quota="RESERVED">标准</button>
+            <button data-quota="SPOT">闲时 Spot</button>
+          </div>
+          <div class="seg" id="acpStateSeg">
+            <button class="active" data-state="ALL">全部</button>
+            <button data-state="ACTIVE">活跃</button>
+            <button data-state="RUNNING">RUNNING</button>
+            <button data-state="STARTING">STARTING</button>
+            <button data-state="SUCCEEDED">已完成</button>
+            <button data-state="FAILED">失败</button>
+            <button data-state="SUSPENDED">已中止</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <input type="text" id="acpSearch" placeholder="搜索账号、任务名、Job ID、算力池" oninput="renderAcpTable()" style="width:240px" />
+          <span class="sub-cell num" id="acpMeta">0 条</span>
         </div>
       </div>
-
-      <div class="acct-cards" id="acpAcctGrid"></div>
-
-      <div class="panel">
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <div class="seg multi-only" id="acpAcctSeg"></div>
-            <div class="seg" id="acpQuotaSeg">
-              <button class="active" data-quota="ALL">全部配额</button>
-              <button data-quota="RESERVED">标准 RESERVED</button>
-              <button data-quota="SPOT">闲时 SPOT</button>
-            </div>
-            <div class="seg" id="acpStateSeg">
-              <button class="active" data-state="ALL">全部</button>
-              <button data-state="ACTIVE">活跃</button>
-              <button data-state="RUNNING">RUNNING</button>
-              <button data-state="STARTING">STARTING</button>
-              <button data-state="SUCCEEDED">已完成</button>
-              <button data-state="FAILED">失败</button>
-              <button data-state="SUSPENDED">已中止</button>
-            </div>
-          </div>
-          <div class="toolbar-group">
-            <input type="text" id="acpSearch" placeholder="搜索任务名、Job ID、算力池" oninput="renderAcpTable()" style="width:230px" />
-            <span class="sub-cell num" id="acpMeta">0 条</span>
-          </div>
-        </div>
-        <div class="callout-note">
-          <span><span class="badge st-RUNNING">RUNNING</span> 已拿到 GPU 正在计算</span>
-          <span><span class="badge st-STARTING">STARTING</span> 排队等卡或启动容器中（Spot 池暂无空卡时停留在此，<strong>不扣配额不计费</strong>，有空卡即自动切 RUNNING 续跑）</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="multi-only">账号</th>
-                <th>任务名称</th>
-                <th>算力池与配额</th>
-                <th>申请资源</th>
-                <th>状态</th>
-                <th>创建时间与耗时</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="acpBody"><tr><td colspan="7" class="sub-cell">正在加载</td></tr></tbody>
-          </table>
-        </div>
+      <div class="note-strip">
+        <span><span class="badge st-RUNNING">RUNNING</span> 已分配 GPU 计算中</span>
+        <span><span class="badge st-STARTING">STARTING</span> 排队等卡或启动容器中（Spot 池无空卡时停在此状态，<strong>不扣配额不计费</strong>，有空卡自动转 RUNNING 续跑）</span>
       </div>
-    </section>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="multi-only">账号</th>
+              <th>任务名称</th>
+              <th>算力池与配额</th>
+              <th>申请资源</th>
+              <th>状态</th>
+              <th>创建时间与耗时</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="acpBody"><tr><td colspan="7" class="sub-cell">正在加载</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-    <!-- VIEW 3: CCI -->
-    <section class="view" id="view-cci">
-      <div class="page-head">
+  <!-- VIEW 3: CCI -->
+  <section class="view" id="view-cci">
+    <div class="subpage-head">
+      <div>
+        <h1 id="cciPageTitle">CCI 容器</h1>
+        <p id="cciPageSub">管理交互式开发容器，直接查看完整 YAML 配置或执行启停。</p>
+      </div>
+      <button class="btn btn-primary" onclick="refresh()">刷新容器</button>
+    </div>
+
+    <div class="acct-grid" id="cciAcctGrid"></div>
+
+    <div class="sheet">
+      <div class="toolbar">
+        <div class="seg multi-only" id="cciAcctSeg"></div>
+        <span class="sub-cell num" id="cciMeta">0 个</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="multi-only">账号</th>
+              <th>容器名称</th>
+              <th>算力池与可用区</th>
+              <th>副本</th>
+              <th>硬件规格</th>
+              <th>创建时间</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="cciBody"><tr><td colspan="8" class="sub-cell">正在加载</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: TEAM & WORKSPACE -->
+  <section class="view" id="view-team">
+    <div class="subpage-head">
+      <div>
+        <h1>全空间监控与关注队友</h1>
+        <p>无需队友密钥，填入工号即可追踪同一工作空间（share-space）里其他成员的 ACP 与 CCI 状态。</p>
+      </div>
+      <button class="btn btn-primary" onclick="refresh()">刷新</button>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head">
         <div>
-          <h1 id="cciPageTitle">CCI 容器</h1>
-          <p id="cciPageSub">管理交互式开发容器，直接查看完整 YAML 配置或执行启动、停止操作。</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn btn-primary" onclick="refresh()">刷新</button>
+          <h2>关注成员</h2>
+          <p class="sheet-desc">输入队友 SenseCore 工号即可保存关注</p>
         </div>
       </div>
-
-      <div class="acct-cards" id="cciAcctGrid"></div>
-
-      <div class="panel">
-        <div class="toolbar">
-          <div class="seg multi-only" id="cciAcctSeg"></div>
-          <span class="sub-cell num" id="cciMeta">0 个</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="multi-only">账号</th>
-                <th>容器名称</th>
-                <th>算力池与可用区</th>
-                <th>副本</th>
-                <th>硬件规格</th>
-                <th>创建时间</th>
-                <th>状态</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="cciBody"><tr><td colspan="8" class="sub-cell">正在加载</td></tr></tbody>
-          </table>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="wlUserId" placeholder="SenseCore 工号" style="width:220px" />
+          <input type="text" id="wlAlias" placeholder="备注名称（可选）" style="width:150px" />
+          <button class="btn btn-primary" onclick="addWatchMember()">保存关注</button>
         </div>
       </div>
-    </section>
+      <div class="chip-row" id="watchChips"></div>
+      <div class="split-2" id="watchCards"></div>
+    </div>
 
-    <!-- VIEW 4: WATCHLIST & WORKSPACE -->
-    <section class="view" id="view-team">
-      <div class="page-head">
+    <div class="sheet">
+      <div class="sheet-head">
         <div>
-          <h1>全空间监控与关注队友</h1>
-          <p>无需队友密钥，填写工号即可追踪同一工作空间（share-space）中其他成员的 ACP 与 CCI 状态。</p>
+          <h2>全空间实时检索</h2>
+          <p class="sheet-desc">浏览 share-space 下正在运行的其他 CCI 容器或 ACP 任务</p>
         </div>
-        <div class="head-actions">
-          <button class="btn btn-primary" onclick="refresh()">刷新</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>关注成员列表</h2>
-            <p class="panel-desc">输入队友 SenseCore 工号保存关注</p>
-          </div>
-        </div>
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <input type="text" id="wlUserId" placeholder="SenseCore 工号" style="width:220px" />
-            <input type="text" id="wlAlias" placeholder="备注名称（可选）" style="width:150px" />
-            <button class="btn btn-primary" onclick="addWatchMember()">保存关注</button>
-          </div>
-        </div>
-        <div class="chip-row" id="watchChips"></div>
-        <div class="split-2" id="watchCards"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>全空间实时检索</h2>
-            <p class="panel-desc">浏览 share-space 下正在运行的其他 CCI 容器或 ACP 任务</p>
-          </div>
-          <div class="seg" id="wsKindSeg">
-            <button class="active" data-kind="cci" onclick="setWsKind('cci')">CCI 容器</button>
-            <button data-kind="acp" onclick="setWsKind('acp')">ACP 任务</button>
-          </div>
-        </div>
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <input type="text" id="wsQuery" placeholder="输入工号、容器名或任务名（留空查全部运行中）" style="width:320px" onkeydown="if(event.key==='Enter')searchWorkspace()" />
-            <select id="wsState">
-              <option value="RUNNING" selected>仅运行中</option>
-              <option value="">全部状态</option>
-              <option value="SUSPENDED">已中止</option>
-              <option value="SUCCEEDED">已完成</option>
-              <option value="FAILED">失败</option>
-            </select>
-            <button class="btn btn-primary" onclick="searchWorkspace()">查询</button>
-            <button class="btn" onclick="resetWsSearch()">重置</button>
-          </div>
-          <span class="sub-cell num" id="wsSearchMeta">实时快照</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead id="wsHead"></thead>
-            <tbody id="wsBody"><tr><td class="sub-cell">正在加载</td></tr></tbody>
-          </table>
+        <div class="seg" id="wsKindSeg">
+          <button class="active" data-kind="cci" onclick="setWsKind('cci')">CCI 容器</button>
+          <button data-kind="acp" onclick="setWsKind('acp')">ACP 任务</button>
         </div>
       </div>
-    </section>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="text" id="wsQuery" placeholder="输入工号、容器名或任务名（留空查全部运行中）" style="width:320px" onkeydown="if(event.key==='Enter')searchWorkspace()" />
+          <select id="wsState">
+            <option value="RUNNING" selected>仅运行中</option>
+            <option value="">全部状态</option>
+            <option value="SUSPENDED">已中止</option>
+            <option value="SUCCEEDED">已完成</option>
+            <option value="FAILED">失败</option>
+          </select>
+          <button class="btn btn-primary" onclick="searchWorkspace()">查询</button>
+          <button class="btn" onclick="resetWsSearch()">重置</button>
+        </div>
+        <span class="sub-cell num" id="wsSearchMeta">实时快照</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="wsHead"></thead>
+          <tbody id="wsBody"><tr><td class="sub-cell">正在加载</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-    <!-- VIEW 5: CLUSTER & STORAGE HANDBOOK -->
-    <section class="view" id="view-guide">
-      <div class="page-head">
+  <!-- VIEW 5: GUIDE -->
+  <section class="view" id="view-guide">
+    <div class="subpage-head">
+      <div>
+        <h1>算力池选型手册</h1>
+        <p>一页看懂 ACP 与 CCI、标准与闲时资源、单账号 4 卡并发规则、6 个算力池以及 AFS 存储。</p>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head"><h2>核心规则速览</h2></div>
+      <div class="concept-grid">
+        <div class="concept-box">
+          <h3>ACP 任务 vs CCI 容器</h3>
+          <p><strong>ACP（批处理任务）</strong>：提交脚本排队拿卡，跑完自动释放，正式训练与评测一律用 ACP。</p>
+          <p><strong>CCI（交互式容器）</strong>：常驻开发机，用完请手动停止，避免白占配额。</p>
+        </div>
+        <div class="concept-box">
+          <h3>标准资源（RESERVED）vs 闲时资源（SPOT）</h3>
+          <p><strong>RESERVED</strong>：单账号合并上限 4 卡（H100 + 5090 合并计入），拿卡后不会被抢占。</p>
+          <p><strong>SPOT</strong>：不计入 4 卡标准配额，池满时停在 <code>STARTING</code> 排队（不计费），配合容错续跑可大幅提速。</p>
+        </div>
+        <div class="concept-box">
+          <h3>正式池 vs 调试池</h3>
+          <p><strong>正式池</strong>（<code>share-cluster</code>、<code>computing-cluster-5090-01g</code>）：节点多、流转快，适合跑批处理任务。</p>
+          <p><strong>调试池</strong>（<code>debug-cluster</code>、<code>debug-cluster-5090</code>）：节点少且常满，仅用于短时调试。</p>
+        </div>
+        <div class="concept-box">
+          <h3>共享 AFS 存储</h3>
+          <p>所有环境、数据集与产出统一存放在 <code>afs-share-01g-2026</code>，跨账号互通且容器释放不丢失。</p>
+          <p><strong>0 卡纯 CPU 任务与已停止 CCI 不扣 GPU 配额</strong>。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-head">
         <div>
-          <h1>算力池选型与入门手册</h1>
-          <p>一页看懂 ACP 与 CCI、标准卡与闲时 Spot、单账号 4 卡并发规则、6 个算力池以及共享 AFS 存储。</p>
+          <h2>算力池全景拓扑</h2>
+          <p class="sheet-desc">点击任意节点生成推荐命令</p>
         </div>
       </div>
+      <div class="topo-wrap" id="guideTopo"></div>
+    </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>核心概念速览</h2>
-            <p class="panel-desc">日常调度最常遇到的四个规则</p>
-          </div>
-        </div>
-        <div class="concept-grid">
-          <div class="concept-box">
-            <h3>ACP 任务 vs CCI 容器</h3>
-            <p><strong>ACP（批处理任务）</strong>：提交命令排队拿卡，跑完自动释放，不浪费卡时。正式训练与评测一律用 ACP。</p>
-            <p><strong>CCI（交互式容器）</strong>：常驻开发机，适合改代码与交互调试；不用时记得停止，避免白占配额。</p>
-          </div>
-          <div class="concept-box">
-            <h3>标准资源（RESERVED）vs 闲时资源（SPOT）</h3>
-            <p><strong>RESERVED</strong>：拿到卡后专属保障，不会被抢占中止，适合长跑任务。</p>
-            <p><strong>SPOT</strong>：使用池内临时空闲卡，不占 4 卡标准配额；池满时会停在 <code>STARTING</code> 排队（不计费），配合容错和断点续跑可大幅拉高吞吐。</p>
-          </div>
-          <div class="concept-box">
-            <h3>正式池 vs 调试池</h3>
-            <p><strong>正式池</strong>（<code>share-cluster</code>、<code>computing-cluster-5090-01g</code>）：节点多、流转快，适合跑批处理评测和训练。</p>
-            <p><strong>调试池</strong>（<code>debug-cluster</code>、<code>debug-cluster-5090</code>）：卡少且常满，仅用于短时调试。</p>
-          </div>
-          <div class="concept-box">
-            <h3>个人配额与多账号</h3>
-            <p>单账号标准并发上限为 <strong>4 卡 GPU</strong>（H100 与 5090 合并计入）；<strong>0 卡纯 CPU 任务与已停止 CCI 不扣 GPU 配额</strong>。</p>
-            <p>多账号共用同一 AFS 卷 <code>/mnt/afs/&lt;主账号工号&gt;/</code>，代码、环境与产出直接互通。</p>
-          </div>
-        </div>
+    <div class="sheet">
+      <div class="sheet-head"><h2>快速选型器</h2></div>
+      <div class="picker-grid" id="workloadPicker">
+        <button class="pick-btn active" data-preset="h100_4"><div class="pick-title">4 卡 H100 正式训练</div><div class="pick-meta">share-cluster</div></button>
+        <button class="pick-btn" data-preset="h100_2"><div class="pick-title">2 卡 H100 训练或推理</div><div class="pick-meta">share-cluster</div></button>
+        <button class="pick-btn" data-preset="h100_1"><div class="pick-title">1 卡 H100 单卡评测</div><div class="pick-meta">share-cluster / 01g-02</div></button>
+        <button class="pick-btn" data-preset="rtx5090_1"><div class="pick-title">1 卡 RTX 5090</div><div class="pick-meta">computing-cluster-5090-01g</div></button>
+        <button class="pick-btn" data-preset="rtx5090_4"><div class="pick-title">2 或 4 卡 RTX 5090</div><div class="pick-meta">32GB 显存多卡并行</div></button>
+        <button class="pick-btn" data-preset="cpu_prep"><div class="pick-title">0 卡纯 CPU 预处理</div><div class="pick-meta">不占 GPU 配额</div></button>
       </div>
+      <div class="pick-result" id="pickResult"></div>
+    </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>卡池全景拓扑</h2>
-            <p class="panel-desc">点击任意节点即可生成对应提交命令模板</p>
-          </div>
-        </div>
-        <div class="topo-wrap" id="guideTopo"></div>
+    <div class="sheet">
+      <div class="sheet-head"><h2>全部 6 个算力池对照</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>算力池</th><th>硬件与规格</th><th>实时状态</th><th>说明</th></tr></thead>
+          <tbody id="guidePoolTableBody"><tr><td colspan="4" class="sub-cell">正在加载</td></tr></tbody>
+        </table>
       </div>
+    </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>快速选型器</h2>
-            <p class="panel-desc">按显存与并发需求选择推荐算力池和命令</p>
-          </div>
-        </div>
-        <div class="picker-grid" id="workloadPicker">
-          <button class="pick-btn active" data-preset="h100_4">
-            <div class="pick-title">4 卡 H100 正式训练</div>
-            <div class="pick-meta">share-cluster 满配</div>
-          </button>
-          <button class="pick-btn" data-preset="h100_2">
-            <div class="pick-title">2 卡 H100 训练或推理</div>
-            <div class="pick-meta">share-cluster</div>
-          </button>
-          <button class="pick-btn" data-preset="h100_1">
-            <div class="pick-title">1 卡 H100 评测与验证</div>
-            <div class="pick-meta">share-cluster / 01g-02</div>
-          </button>
-          <button class="pick-btn" data-preset="rtx5090_1">
-            <div class="pick-title">1 卡 RTX 5090 推理/轻训</div>
-            <div class="pick-meta">computing-cluster-5090-01g</div>
-          </button>
-          <button class="pick-btn" data-preset="rtx5090_4">
-            <div class="pick-title">2 或 4 卡 RTX 5090</div>
-            <div class="pick-meta">32GB 显存多卡并行</div>
-          </button>
-          <button class="pick-btn" data-preset="cpu_prep">
-            <div class="pick-title">0 卡纯 CPU 预处理</div>
-            <div class="pick-meta">不占 GPU 配额</div>
-          </button>
-        </div>
-        <div class="pick-result" id="pickResult"></div>
+    <div class="sheet">
+      <div class="sheet-head"><h2>AFS 存储卷</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>存储卷</th><th>Volume ID 与挂载路径</th><th>实时容量</th><th>建议</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="primary-cell">afs-share-01g-2026</div><div class="sub-cell">主力共享卷</div></td>
+              <td id="guideAfs2026Meta"><div class="mono">-</div></td>
+              <td id="guideAfs2026" class="num">-</td>
+              <td>代码、环境、权重与产出统一放这里。</td>
+            </tr>
+            <tr>
+              <td><div class="primary-cell">afs-share-01g-02</div><div class="sub-cell">历史旧卷</div></td>
+              <td id="guideAfs02Meta"><div class="mono">-</div></td>
+              <td id="guideAfs02" class="num">-</td>
+              <td>剩余空间极低，不要写入新数据。</td>
+            </tr>
+            <tr>
+              <td><div class="primary-cell">容器本地盘</div><div class="sub-cell">/root 与 /tmp</div></td>
+              <td>仅当前容器内有效</td>
+              <td class="sub-cell">随容器释放清空</td>
+              <td>仅作临时缓存，严禁存源码与结果。</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+    </div>
+  </section>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>全部 6 个算力池对照表</h2>
-            <p class="panel-desc">工作空间 share-space，可用区 cn-sh-01g</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>算力池名称</th>
-                <th>硬件型号与常用规格</th>
-                <th>实时状态</th>
-                <th>使用说明</th>
-              </tr>
-            </thead>
-            <tbody id="guidePoolTableBody">
-              <tr><td colspan="4" class="sub-cell">正在加载实时卡池状态</td></tr>
-            </tbody>
-          </table>
-        </div>
+  <!-- VIEW 6: SETUP -->
+  <section class="view" id="view-setup">
+    <div class="subpage-head">
+      <div>
+        <h1>多账号配置</h1>
+        <p>单账号自动展示简洁个人版；本机追加多个 SCO Profile 后自动开启多账号汇总。</p>
       </div>
+    </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>AFS 持久化存储</h2>
-            <p class="panel-desc">统一使用 afs-share-01g-2026，切勿向旧卷写入</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>存储卷名称</th><th>Volume ID 与挂载路径</th><th>实时容量状态</th><th>使用建议</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><div class="primary-cell">afs-share-01g-2026</div><div class="sub-cell">主力持久化共享卷</div></td>
-                <td id="guideAfs2026Meta"><div class="mono">-</div><div class="sub-cell">挂载到 /mnt/afs/&lt;工号&gt;/</div></td>
-                <td id="guideAfs2026" class="num">-</td>
-                <td>所有代码、环境、数据与权重放这里，跨账号共享。</td>
-              </tr>
-              <tr>
-                <td><div class="primary-cell">afs-share-01g-02</div><div class="sub-cell">历史旧卷</div></td>
-                <td id="guideAfs02Meta"><div class="mono">-</div></td>
-                <td id="guideAfs02" class="num">-</td>
-                <td>剩余空间极低，不要写入新数据。</td>
-              </tr>
-              <tr>
-                <td><div class="primary-cell">容器本地盘</div><div class="sub-cell">/root 与 /tmp</div></td>
-                <td>仅当前容器内有效</td>
-                <td class="sub-cell">随容器释放清空</td>
-                <td>仅作临时缓存，严禁存放源码和结果。</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 6: MULTI-ACCOUNT SETUP -->
-    <section class="view" id="view-setup">
-      <div class="page-head">
+    <div class="sheet">
+      <div class="sheet-head">
         <div>
-          <h1>多账号配额接入</h1>
-          <p>在本机新增队友 SCO Profile 后，看板会自动切换为多账号汇总模式；仅配 1 个账号时自动保持简洁单账号视图。</p>
+          <h2>添加新账号 Profile 并复用共享 AFS 目录</h2>
+          <p class="sheet-desc">可在 ~/.local/state/slai-dashboard/aliases.json 自定义各账号显示名称</p>
         </div>
+        <button class="btn btn-sm" onclick="copySetupCmd()">复制命令</button>
       </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>添加新账号 Profile 并复用共享 AFS 目录</h2>
-            <p class="panel-desc">仅借用对方的 ACP 配额，代码、环境与产出统一读写主账号 AFS 目录</p>
-          </div>
-          <button class="btn btn-sm" onclick="copySetupCmd()">复制命令</button>
-        </div>
-        <pre class="cmd" id="setupCmd"># 1. 注册队友配额账号（密钥保存在 ~/.config/sco/profiles/friend1.toml，权限 600）
+      <pre class="cmd" id="setupCmd"># 1. 注册队友配额账号（密钥保存在 ~/.config/sco/profiles/friend1.toml，权限 600）
 sco init --profile friend1 --access-key-id "&lt;AK&gt;" --access-key-secret "&lt;SK&gt;" --region cnsh01 --zone cn-sh-01g --language zh-CN
 sco --profile friend1 config set core.subscription &lt;YOUR_SUBSCRIPTION_ID&gt;
 sco --profile friend1 config set core.resource_group default
 
-# 2. 用队友配额运行任务（复用共享 AFS 环境与数据）
+# 2. 用队友配额运行任务（复用主账号 AFS 环境与数据）
 bash ./slai_submit.sh --profile friend1 --gpus 4 --name exp-run1 --cmd "python train.py"</pre>
-      </div>
-    </section>
-  </main>
-</div>
+    </div>
+  </section>
+</main>
 
-<!-- Slide-over Inspector Drawer -->
+<!-- Slide-over Drawer -->
 <div class="drawer-backdrop" id="drawerBg" onclick="if(event.target===this)closeDrawer()">
   <div class="drawer">
     <div class="drawer-head">
@@ -1368,7 +1167,7 @@ bash ./slai_submit.sh --profile friend1 --gpus 4 --name exp-run1 --cmd "python t
         <div class="sub-cell" id="drawerSub"></div>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-sm" id="drawerReloadBtn" onclick="reloadDrawer()">刷新</button>
+        <button class="btn btn-sm" onclick="reloadDrawer()">刷新</button>
         <button class="btn btn-sm" onclick="closeDrawer()">关闭</button>
       </div>
     </div>
@@ -1386,43 +1185,43 @@ const PRESETS = {
   h100_4: {
     pool: "share-cluster",
     spec: "n6ls.iu.i40.4",
-    hw: "4 张 H100 80GB，88 vCPU，960 GiB 内存",
-    quota: "reserved（单账号并发上限）",
+    hw: "4 张 H100 80GB，88 vCPU，960 GiB",
+    quota: "reserved（单账号标准上限）",
     cmd: 'bash ./slai_submit.sh --gpus 4 --name train-4h100 --cmd "bash run.sh"'
   },
   h100_2: {
     pool: "share-cluster",
     spec: "n6ls.iu.i40.2",
-    hw: "2 张 H100 80GB，44 vCPU，480 GiB 内存",
-    quota: "reserved（可同时跑 2 个 2 卡任务）",
+    hw: "2 张 H100 80GB，44 vCPU，480 GiB",
+    quota: "reserved",
     cmd: 'bash ./slai_submit.sh --gpus 2 --name exp-2h100 --cmd "bash run.sh"'
   },
   h100_1: {
     pool: "share-cluster 或 computing-cluster-01g-02",
-    spec: "n6ls.iu.i40.1（或 01g-02 的 N6lS.Iu.I10.1.8c128g）",
-    hw: "1 张 H100 80GB，22 vCPU，240 GiB 内存",
-    quota: "reserved（适合单卡评测或调试）",
+    spec: "n6ls.iu.i40.1",
+    hw: "1 张 H100 80GB，22 vCPU，240 GiB",
+    quota: "reserved",
     cmd: 'bash ./slai_submit.sh --gpus 1 --name eval-1h100 --cmd "bash eval.sh"'
   },
   rtx5090_1: {
     pool: "computing-cluster-5090-01g",
     spec: "n12lp.nn.i10a.1",
-    hw: "1 张 RTX 5090 32GB，14 vCPU，60 GiB 内存",
-    quota: "reserved 或 spot（32GB 显存任务首选）",
+    hw: "1 张 RTX 5090 32GB，14 vCPU，60 GiB",
+    quota: "reserved 或 spot",
     cmd: 'sco acp jobs create --workspace-name share-space --aec2-name computing-cluster-5090-01g --job-name exp-5090-1g --training-framework pytorch --worker-spec n12lp.nn.i10a.1 --quota-type reserved --priority normal --wait --command "bash run.sh"'
   },
   rtx5090_4: {
     pool: "computing-cluster-5090-01g",
-    spec: "n12lp.nn.i10a.2（2卡）或 n12lp.nn.i10a.4（4卡）",
-    hw: "2 卡 28c/120GiB 或 4 卡 56c/240GiB（每卡 32GB 显存）",
-    quota: "reserved（比 H100 更容易排队）",
+    spec: "n12lp.nn.i10a.2 / .4",
+    hw: "2 卡 28c/120G 或 4 卡 56c/240G",
+    quota: "reserved",
     cmd: 'sco acp jobs create --workspace-name share-space --aec2-name computing-cluster-5090-01g --job-name exp-5090-4g --training-framework pytorch --worker-spec n12lp.nn.i10a.4 --quota-type reserved --priority normal --wait --command "bash run.sh"'
   },
   cpu_prep: {
     pool: "share-cluster",
     spec: "n6ls.iu.i40.8c32g",
-    hw: "0 GPU，8 vCPU，32 GiB 内存",
-    quota: "不消耗 GPU 配额，适合装包与评测统计",
+    hw: "0 GPU，8 vCPU，32 GiB",
+    quota: "不消耗 GPU 配额",
     cmd: 'bash ./slai_submit.sh --gpus 0 --name cpu-prep --cmd "bash prep.sh"'
   }
 };
@@ -1450,64 +1249,50 @@ function toast(msg) {
   setTimeout(() => el.classList.remove("show"), 2600);
 }
 function copyText(txt) {
-  navigator.clipboard.writeText(txt).then(() => toast("已复制到剪贴板")).catch(() => toast("复制失败，请手动复制"));
+  navigator.clipboard.writeText(txt).then(() => toast("已复制到剪贴板")).catch(() => toast("复制失败"));
 }
-function copySetupCmd() {
-  copyText(document.getElementById("setupCmd").textContent);
-}
-function fmtTime(t) {
-  if (!t) return "-";
-  return t.replace("T", " ").replace("Z", "");
-}
+function copySetupCmd() { copyText(document.getElementById("setupCmd").textContent); }
+function fmtTime(t) { return t ? t.replace("T", " ").replace("Z", "") : "-"; }
 function acctIndex(p) {
   const list = (latestData && latestData.profiles) ? latestData.profiles : [];
   const idx = list.findIndex(x => x.name === p);
   return (idx >= 0 ? idx : 0) % 5;
 }
+function acctColor(p) { return `var(--acct-${acctIndex(p)})`; }
 function acctLabel(profileName, explicitLabel) {
   if (explicitLabel) return explicitLabel;
   const list = (latestData && latestData.profiles) ? latestData.profiles : [];
   const found = list.find(x => x.name === profileName);
   return (found && found.display_name) ? found.display_name : (profileName || "default");
 }
-function acctTag(profileName, username, explicitLabel) {
+function acctCell(profileName, username, explicitLabel) {
   const p = profileName || "default";
   const lbl = acctLabel(p, explicitLabel);
-  const cls = `acct-c${acctIndex(p)}`;
-  return `<span class="acct-tag ${cls}"><span class="dot-sm"></span>${esc(lbl)}</span>${username ? `<div class="sub-cell mono">${esc(username)}</div>` : ""}`;
+  return `<div class="acct-inline"><span class="dot-sm" style="background:${acctColor(p)}"></span>${esc(lbl)}</div>${username ? `<div class="sub-cell mono">${esc(username)}</div>` : ""}`;
 }
 function quotaTag(qt) {
   const isSpot = (qt || "").toUpperCase() === "SPOT";
   return `<span class="qtype-tag ${isSpot ? "qtype-SPOT" : "qtype-RESERVED"}">${isSpot ? "闲时 Spot" : "标准"}</span>`;
 }
-function statusBadge(st, showNote = false) {
+function statusBadge(st, showHint = false) {
   const s = (st || "UNKNOWN").toUpperCase();
   const tips = {
-    RUNNING: "已分配到 GPU，任务正在计算",
-    STARTING: "排队等待可用 GPU 或拉起容器中；Spot 池暂无空卡时停留在此，不扣配额不计费，有空卡即自动切 RUNNING 续跑",
-    RECOVERING: "Spot 任务被抢占后正在自动重新排队恢复",
-    PENDING: "调度器排队中，尚未分配计算节点",
+    RUNNING: "已分配 GPU，正在计算",
+    STARTING: "排队等卡或启动容器中；Spot 池暂无空卡时停在此状态，不扣配额不计费，有空卡即自动切 RUNNING 续跑",
+    RECOVERING: "Spot 容错任务被抢占后自动重新排队",
+    PENDING: "调度器排队中",
   };
-  const notes = {
-    RUNNING: "计算中",
-    STARTING: "等卡中 · 不计费",
-    RECOVERING: "自动重排中",
-    PENDING: "排队中",
-  };
+  const hints = { STARTING: "等卡中", RECOVERING: "重排中" };
   const tip = tips[s] ? ` title="${esc(tips[s])}"` : "";
   const badge = `<span class="badge st-${esc(s)}"${tip}>${esc(s)}</span>`;
-  if (!showNote || !notes[s]) return badge;
-  return `<div class="status-cell">${badge}<span class="status-note">${notes[s]}</span></div>`;
+  if (!showHint || !hints[s]) return badge;
+  return `<div class="status-wrap">${badge}<span class="status-hint">${hints[s]}</span></div>`;
 }
 function resolveProfile(prof) {
   if (prof && prof !== "all") return prof;
   return currentProfile === "all" ? "default" : currentProfile;
 }
-function fillClass(pct) {
-  if (pct >= 92) return "err";
-  if (pct >= 75) return "warn";
-  return "";
-}
+function fillClass(pct) { return pct >= 92 ? "err" : (pct >= 75 ? "warn" : ""); }
 function shortCluster(c) {
   if (!c) return "-";
   if (c === "computing-cluster-5090-01g") return "5090-01g";
@@ -1523,7 +1308,6 @@ document.getElementById("railNav").addEventListener("click", e => {
   const btn = e.target.closest(".nav-btn");
   if (btn) switchView(btn.dataset.view);
 });
-
 document.getElementById("ovAcpSeg").addEventListener("click", e => {
   const btn = e.target.closest("button");
   if (!btn) return;
@@ -1571,10 +1355,10 @@ function renderPreset() {
   const p = PRESETS[currentPreset];
   document.getElementById("pickResult").innerHTML = `
     <div class="pick-specs">
-      <div><span>推荐算力池</span><strong class="mono">${esc(p.pool)}</strong></div>
-      <div><span>规格代码</span><strong class="mono">${esc(p.spec)}</strong></div>
-      <div><span>硬件配置</span><strong>${esc(p.hw)}</strong></div>
-      <div><span>调度策略</span><strong>${esc(p.quota)}</strong></div>
+      <div><span>算力池</span><strong class="mono">${esc(p.pool)}</strong></div>
+      <div><span>规格</span><strong class="mono">${esc(p.spec)}</strong></div>
+      <div><span>硬件</span><strong>${esc(p.hw)}</strong></div>
+      <div><span>配额</span><strong>${esc(p.quota)}</strong></div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <span class="sub-cell">提交命令模板</span>
@@ -1594,17 +1378,18 @@ async function refresh() {
     renderAll(d);
   } catch (e) {
     document.getElementById("liveDot").classList.add("err");
-    document.getElementById("statusText").textContent = "连接中断，等待重试";
+    document.getElementById("statusText").textContent = "断开";
   }
 }
 
-function fmtGpuPair(run, wait, runCls) {
-  if (!run && !wait) return `<span class="m-tile-val zero">0 卡</span>`;
-  let html = `<span class="m-tile-val">`;
-  html += `<span class="${run > 0 ? runCls : ""}">${run} 卡</span>`;
-  if (wait > 0) html += `<span class="v-wait">+${wait} 排队</span>`;
-  html += `</span>`;
-  return html;
+function gpuCellHtml(label, run, wait, runCls) {
+  const numCls = run > 0 ? runCls : "zero";
+  const sub = wait > 0 ? `<div class="am-sub c-queue">+${wait} 卡排队</div>` : `<div class="am-sub">${run > 0 ? "运行中" : "空闲"}</div>`;
+  return `<div class="am-cell">
+    <div class="am-label">${label}</div>
+    <div class="am-num ${numCls}">${run}<span style="font-size:12px;font-weight:500;margin-left:3px;color:var(--ink-3)">卡</span></div>
+    ${sub}
+  </div>`;
 }
 
 function renderAcctCards(containerId, d, selectedAcct, clickHandlerName) {
@@ -1613,54 +1398,40 @@ function renderAcctCards(containerId, d, selectedAcct, clickHandlerName) {
   const isMulti = Boolean(d.multi_account || (d.profiles && d.profiles.length > 1));
   const accts = d.accounts_summary || [];
   el.innerHTML = accts.map((a, idx) => {
-    const cIdx = idx % 5;
     const isSel = isMulti && selectedAcct && selectedAcct === a.profile;
-    const totalRunning = (a.h100_resv_run || 0) + (a.h100_spot_run || 0) + (a.g5090_resv_run || 0) + (a.g5090_spot_run || 0) + (a.cci_gpus || 0);
     const label = a.display_name || a.profile;
-    const initials = (label || "A").slice(0, 2).toUpperCase();
+    const totalRun = (a.h100_resv_run || 0) + (a.h100_spot_run || 0) + (a.g5090_resv_run || 0) + (a.g5090_spot_run || 0) + (a.cci_gpus || 0);
     const clickAttr = isMulti ? `onclick="${clickHandlerName}('${esc(a.profile)}')"` : "";
-    const acpHtml = (a.running_jobs || a.starting_jobs)
-      ? `<span class="m-tile-val"><span class="${a.running_jobs > 0 ? "v-live" : ""}">${a.running_jobs} 跑</span>${a.starting_jobs > 0 ? `<span class="v-wait">+${a.starting_jobs} 等</span>` : ""}<span class="v-sub">/ 共 ${a.total_jobs}</span></span>`
-      : `<span class="m-tile-val zero">0 活跃 <span class="v-sub">/ 共 ${a.total_jobs}</span></span>`;
-    const cciHtml = a.cci_running > 0
-      ? `<span class="m-tile-val"><span class="v-live">${a.cci_running} 运行</span><span class="v-sub">/ 共 ${a.cci_total}</span></span>`
-      : `<span class="m-tile-val zero">0 运行 <span class="v-sub">/ 共 ${a.cci_total}</span></span>`;
+    const acpSub = a.starting_jobs > 0
+      ? `<div class="am-sub c-queue">${a.running_jobs} 跑 · ${a.starting_jobs} 等</div>`
+      : `<div class="am-sub">${a.running_jobs} 运行中</div>`;
+    const cciSub = `<div class="am-sub">共 ${a.cci_total} 个容器</div>`;
 
-    return `<div class="acct-card ${isSel ? "selected" : ""}" style="--card-accent:var(--acct-${cIdx});--card-accent-bg:var(--acct-${cIdx}-bg)" ${clickAttr}>
-      <div class="acct-head">
-        <div class="acct-title-group">
-          <div class="acct-avatar">${esc(initials)}</div>
+    return `<div class="acct-sheet ${isSel ? "selected" : ""}" ${clickAttr}>
+      <div class="acct-top">
+        <div class="acct-id">
+          <span class="acct-dot" style="background:var(--acct-${idx % 5})"></span>
           <div>
             <div class="acct-name">${esc(label)}</div>
             <div class="acct-uid">${esc(a.username)} · 标准配额 ${a.reserved_used}/${a.reserved_limit}</div>
           </div>
         </div>
-        <span class="acct-live-pill ${totalRunning === 0 ? "idle" : ""}">${totalRunning} 卡在跑</span>
+        <span class="acct-badge ${totalRun === 0 ? "idle" : ""}">${totalRun} 卡在跑</span>
       </div>
-      <div class="acct-tile-grid">
-        <div class="m-tile">
-          <div class="m-tile-lbl"><span>H100 标准</span><span class="m-tile-tag tag-resv">RESV</span></div>
-          ${fmtGpuPair(a.h100_resv_run, a.h100_resv_start, "v-resv")}
+      <div class="acct-matrix">
+        ${gpuCellHtml("H100 标准", a.h100_resv_run || 0, a.h100_resv_start || 0, "c-resv")}
+        ${gpuCellHtml("H100 闲时", a.h100_spot_run || 0, a.h100_spot_start || 0, "c-live")}
+        <div class="am-cell">
+          <div class="am-label">ACP 总数</div>
+          <div class="am-num ${a.active_jobs === 0 ? "zero" : ""}">${a.active_jobs}<span style="font-size:12px;font-weight:500;margin-left:3px;color:var(--ink-3)">/ ${a.total_jobs}</span></div>
+          ${acpSub}
         </div>
-        <div class="m-tile">
-          <div class="m-tile-lbl"><span>H100 闲时</span><span class="m-tile-tag tag-spot">SPOT</span></div>
-          ${fmtGpuPair(a.h100_spot_run, a.h100_spot_start, "v-live")}
-        </div>
-        <div class="m-tile">
-          <div class="m-tile-lbl"><span>5090 标准</span><span class="m-tile-tag tag-resv">RESV</span></div>
-          ${fmtGpuPair(a.g5090_resv_run, a.g5090_resv_start, "v-resv")}
-        </div>
-        <div class="m-tile">
-          <div class="m-tile-lbl"><span>5090 闲时</span><span class="m-tile-tag tag-spot">SPOT</span></div>
-          ${fmtGpuPair(a.g5090_spot_run, a.g5090_spot_start, "v-live")}
-        </div>
-        <div class="m-tile">
-          <div class="m-tile-lbl"><span>ACP 总数</span></div>
-          ${acpHtml}
-        </div>
-        <div class="m-tile">
-          <div class="m-tile-lbl"><span>CCI 运行</span></div>
-          ${cciHtml}
+        ${gpuCellHtml("5090 标准", a.g5090_resv_run || 0, a.g5090_resv_start || 0, "c-resv")}
+        ${gpuCellHtml("5090 闲时", a.g5090_spot_run || 0, a.g5090_spot_start || 0, "c-live")}
+        <div class="am-cell">
+          <div class="am-label">CCI 运行</div>
+          <div class="am-num ${a.cci_running > 0 ? "c-live" : "zero"}">${a.cci_running}</div>
+          ${cciSub}
         </div>
       </div>
     </div>`;
@@ -1710,8 +1481,8 @@ function renderOverviewAcp() {
   const runList = activeAll.filter(j => j.state === "RUNNING");
   const startList = activeAll.filter(j => j.state !== "RUNNING");
   document.getElementById("ovTabAll").textContent = `全部活跃 (${activeAll.length})`;
-  document.getElementById("ovTabRun").textContent = `仅 RUNNING (${runList.length})`;
-  document.getElementById("ovTabStart").textContent = `排队 STARTING (${startList.length})`;
+  document.getElementById("ovTabRun").textContent = `运行中 (${runList.length})`;
+  document.getElementById("ovTabStart").textContent = `排队中 (${startList.length})`;
 
   let rows = activeAll;
   if (ovAcpFilter === "RUNNING") rows = runList;
@@ -1719,7 +1490,7 @@ function renderOverviewAcp() {
 
   document.getElementById("ovAcpBody").innerHTML = rows.length ? rows.map(j => `
     <tr class="${j.state !== "RUNNING" ? "row-starting" : ""}">
-      <td class="multi-only">${acctTag(j.profile_name, j.profile_user, j.profile_label)}</td>
+      <td class="multi-only">${acctCell(j.profile_name, j.profile_user, j.profile_label)}</td>
       <td>
         <div class="primary-cell">${esc(j.display_name || j.name)}</div>
         <div class="sub-cell mono">${esc(j.name)}</div>
@@ -1732,8 +1503,8 @@ function renderOverviewAcp() {
       <td>${statusBadge(j.state, true)}</td>
       <td class="num sub-cell">${esc(j.duration)}</td>
       <td class="row-actions">
-        <button class="btn btn-sm btn-ghost" onclick="openAcpLogs('${esc(j.name)}','${esc(j.profile_name || "")}')">日志</button>
-        <button class="btn btn-sm btn-ghost" onclick="openAcpDescribe('${esc(j.name)}','${esc(j.profile_name || "")}')">详情</button>
+        <button class="btn btn-sm btn-link" onclick="openAcpLogs('${esc(j.name)}','${esc(j.profile_name || "")}')">日志</button>
+        <button class="btn btn-sm btn-link" onclick="openAcpDescribe('${esc(j.name)}','${esc(j.profile_name || "")}')">详情</button>
       </td>
     </tr>`).join("") : `<tr><td colspan="7" class="sub-cell">当前筛选条件下没有活跃 ACP 任务</td></tr>`;
 }
@@ -1741,119 +1512,116 @@ function renderOverviewAcp() {
 function renderAll(d) {
   const isMulti = Boolean(d.multi_account || (d.profiles && d.profiles.length > 1));
   document.body.classList.toggle("single-account", !isMulti);
-  document.getElementById("ovTitle").textContent = isMulti ? "全账号算力总览" : "我的算力总览";
-  document.getElementById("ovSub").textContent = isMulti
-    ? "实时汇总全部账号的 H100 / 5090 标准与闲时用卡、ACP / CCI 负载与算力池余量。"
-    : "实时查看当前账号的 H100 / 5090 标准与闲时用卡、ACP / CCI 负载与算力池余量。";
-  document.getElementById("ovAcctTitle").textContent = isMulti ? `各账号资源与任务明细（${d.profiles.length} 个账号）` : "当前账号资源与任务明细";
+
+  document.getElementById("ovAcctTitle").textContent = isMulti ? `各账号算力分布（${d.profiles.length} 个账号）` : "我的算力分布";
   document.getElementById("ovAcpTitle").textContent = isMulti ? "全账号活跃 ACP 任务" : "当前活跃 ACP 任务";
   document.getElementById("ovCciTitle").textContent = isMulti ? "全账号 CCI 容器" : "我的 CCI 容器";
-  document.getElementById("acpPageTitle").textContent = isMulti ? "ACP 任务（全账号汇总）" : "我的 ACP 任务";
-  document.getElementById("cciPageTitle").textContent = isMulti ? "CCI 容器（全账号汇总）" : "我的 CCI 容器";
+  document.getElementById("acpPageTitle").textContent = isMulti ? "ACP 任务（全账号）" : "我的 ACP 任务";
+  document.getElementById("cciPageTitle").textContent = isMulti ? "CCI 容器（全账号）" : "我的 CCI 容器";
 
   document.getElementById("liveDot").classList.remove("err");
-  document.getElementById("statusText").textContent = `已同步 ${d.timestamp.slice(11)}`;
-  document.getElementById("railWorkspace").textContent = `工作空间 ${d.workspace}`;
-  document.getElementById("rackAccount").textContent = (isMulti && currentProfile === "all")
-    ? `${d.profiles.length} 账号汇总 · ${d.profile.zone}`
-    : `${d.profile.username || d.profile.name} · ${d.profile.zone}`;
+  document.getElementById("statusText").textContent = d.timestamp.slice(11);
+  document.getElementById("railWorkspace").textContent = `${d.workspace} · ${d.profile.zone || "cn-sh-01g"}`;
 
   const sel = document.getElementById("profileSel");
   const incoming = "all," + d.profiles.map(p => `${p.name}:${p.display_name || p.name}`).join(",");
   if (sel && sel.dataset.sig !== incoming) {
     sel.dataset.sig = incoming;
-    sel.innerHTML = `<option value="all" ${currentProfile === "all" ? "selected" : ""}>全部账号汇总 (${d.profiles.length} 合 1)</option>` +
+    sel.innerHTML = `<option value="all" ${currentProfile === "all" ? "selected" : ""}>全部账号 (${d.profiles.length})</option>` +
       d.profiles.map(p =>
-        `<option value="${esc(p.name)}" ${p.name === currentProfile ? "selected" : ""}>仅 ${esc(p.display_name || p.name)} (${esc(p.username || "unknown")})</option>`
+        `<option value="${esc(p.name)}" ${p.name === currentProfile ? "selected" : ""}>仅 ${esc(p.display_name || p.name)}</option>`
       ).join("");
   }
 
   const runningAcp = d.jobs.filter(j => j.state === "RUNNING").length;
   const startingAcp = d.jobs.filter(j => ACTIVE_SET.has(j.state) && j.state !== "RUNNING").length;
   const runningCci = d.cci.filter(c => ACTIVE_SET.has(c.state)).length;
-  document.getElementById("cntAcp").textContent = `${runningAcp}跑/${startingAcp}等`;
+  document.getElementById("cntAcp").textContent = `${runningAcp}/${startingAcp}`;
   document.getElementById("cntCci").textContent = `${runningCci}/${d.cci.length}`;
   document.getElementById("cntTeam").textContent = (d.workspace_running_cci?.length || 0) + (d.workspace_running_acp?.length || 0);
 
-  // Top 4 Hero KPI Cards
+  // Hero Telemetry Band
   const qU = d.member_quota_used, qL = d.member_quota_limit;
-  const spotRunning = qU.spot_running || 0;
-  const spotWaiting = qU.spot_starting || 0;
-  const totalRunningGpus = (qU.gpu || 0) + spotRunning;
-  const resvPct = qL.gpu > 0 ? Math.min(100, (qU.gpu / qL.gpu) * 100) : 0;
+  const resvUsed = qU.gpu || 0;
+  const resvFree = Math.max(0, (qL.gpu || 4) - resvUsed);
+  const spotRun = qU.spot_running || 0;
+  const spotWait = qU.spot_starting || 0;
+  const totalRunningGpus = resvUsed + spotRun;
   const afsMain = (d.afs || []).find(v => v.name === "afs-share-01g-2026");
 
-  document.getElementById("summaryMetrics").innerHTML = `
-    <div class="kpi-card">
-      <div class="kpi-head"><span>实际在跑 GPU</span><span class="kpi-dot" style="background:var(--live)"></span></div>
-      <div class="kpi-big live">${totalRunningGpus}<span class="kpi-unit">张</span></div>
-      <div class="kpi-foot"><span>标准 ${qU.gpu} 卡 + 闲时 ${spotRunning} 卡</span><span class="num">${runningAcp} ACP</span></div>
+  document.getElementById("heroLeft").innerHTML = `
+    <div class="hero-figure-row">
+      <span class="hero-big">${totalRunningGpus}</span>
+      <span class="hero-unit">张 GPU 正在运行</span>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-head"><span>标准配额 RESERVED</span><span class="kpi-dot" style="background:var(--accent)"></span></div>
-      <div class="kpi-big accent">${qU.gpu}<span class="kpi-unit">/ ${qL.gpu} 卡</span></div>
-      <div>
-        <div class="meter-bar" style="margin-bottom:6px"><div class="meter-fill ${fillClass(resvPct)}" style="width:${resvPct.toFixed(0)}%"></div></div>
-        <div class="kpi-foot"><span>剩余 ${Math.max(0, qL.gpu - qU.gpu)} 卡可开</span><span class="num">${resvPct.toFixed(0)}%</span></div>
-      </div>
+    <div class="hero-subline">
+      <span class="hero-stat">标准配额<strong class="c-resv">${resvUsed}/${qL.gpu}</strong></span>
+      <span class="hero-stat">闲时在跑<strong class="c-live">${spotRun}</strong></span>
+      <span class="hero-stat">闲时排队<strong class="c-queue">${spotWait}</strong></span>
+      <span class="hero-stat">CCI 运行<strong>${runningCci}/${d.cci.length}</strong></span>
+      ${afsMain ? `<span class="hero-stat">AFS 剩余<strong>${afsMain.free_tb} TB</strong></span>` : ""}
     </div>
-    <div class="kpi-card">
-      <div class="kpi-head"><span>闲时排队 STARTING</span><span class="kpi-dot" style="background:var(--queue)"></span></div>
-      <div class="kpi-big queue">${spotWaiting}<span class="kpi-unit">张</span></div>
-      <div class="kpi-foot"><span>排队期间不扣配额、不计费</span><span class="num">${startingAcp} 任务</span></div>
+  `;
+
+  // Tactile Hardware GPU Matrix Strip
+  const cells = [];
+  for (let i = 0; i < resvUsed; i++) cells.push(`<span class="g-cell resv" title="标准卡运行中"></span>`);
+  for (let i = 0; i < resvFree; i++) cells.push(`<span class="g-cell free" title="标准卡空闲可开"></span>`);
+  for (let i = 0; i < spotRun; i++) cells.push(`<span class="g-cell spot-run" title="闲时 Spot 运行中"></span>`);
+  for (let i = 0; i < Math.min(spotWait, 40); i++) cells.push(`<span class="g-cell spot-wait" title="闲时 Spot 排队 STARTING（不计费）"></span>`);
+  document.getElementById("fleetMatrix").innerHTML = `
+    <div class="matrix-head">
+      <span>实时 GPU 槽位阵列（每格 = 1 卡）</span>
+      <span class="num">${totalRunningGpus} 跑 · ${spotWait} 等</span>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-head"><span>CCI 容器与主力存储</span><span class="kpi-dot" style="background:var(--violet)"></span></div>
-      <div class="kpi-big">${afsMain ? afsMain.free_tb : "-"}<span class="kpi-unit">TB 可用</span></div>
-      <div class="kpi-foot"><span>CCI 运行 ${runningCci} / ${d.cci.length} 个</span><span class="num">${afsMain ? afsMain.total_tb + " TB" : ""}</span></div>
+    <div class="gpu-cells">${cells.join("") || '<span class="sub-cell">暂无占用</span>'}</div>
+    <div class="matrix-legend">
+      <span class="m-leg"><span class="m-sw resv"></span>标准 (${resvUsed})</span>
+      <span class="m-leg"><span class="m-sw spot-run"></span>闲时运行 (${spotRun})</span>
+      <span class="m-leg"><span class="m-sw spot-wait"></span>闲时排队 STARTING (${spotWait})</span>
     </div>
   `;
 
   renderAcctCards("ovAcctGrid", d, null, "jumpToAcctAcp");
   renderOverviewAcp();
 
-  // Overview CCI table
+  // Overview CCI
   document.getElementById("ovCciBody").innerHTML = d.cci.length ? d.cci.map(a => `<tr>
-    <td class="multi-only">${acctTag(a.profile_name, a.profile_user, a.profile_label)}</td>
+    <td class="multi-only">${acctCell(a.profile_name, a.profile_user, a.profile_label)}</td>
     <td><div class="primary-cell">${esc(a.display_name)}</div><div class="sub-cell mono">${esc(a.name)}</div></td>
     <td class="mono">${esc(shortCluster(a.cluster))}</td>
     <td class="num">${a.gpu} GPU · ${a.cpu}c</td>
     <td>${statusBadge(a.state, true)}</td>
     <td class="row-actions">
-      <button class="btn btn-sm btn-ghost" onclick="openCciDescribe('${esc(a.name)}','${esc(a.profile_name || "")}')">配置</button>
+      <button class="btn btn-sm btn-link" onclick="openCciDescribe('${esc(a.name)}','${esc(a.profile_name || "")}')">配置</button>
       ${a.state === "RUNNING"
         ? `<button class="btn btn-sm btn-danger" onclick="cciAction('${esc(a.name)}','stop','${esc(a.profile_name || "")}')">停止</button>`
         : `<button class="btn btn-sm btn-ok" onclick="cciAction('${esc(a.name)}','start','${esc(a.profile_name || "")}')">启动</button>`}
     </td>
   </tr>`).join("") : `<tr><td colspan="6" class="sub-cell">暂无 CCI 容器</td></tr>`;
 
-  // Pool availability table
+  // Pools
   const pickHint = {
     "share-cluster": "H100 80GB 主力池：正式训练与 4 卡任务首选",
     "computing-cluster-01g-02": "H100 80GB 扩展池：主池拥堵时切单卡备用",
     "debug-cluster": "H100 80GB 调试池：短时评测与交互调试",
-    "computing-cluster-5090-01g": "RTX 5090 32GB 正式池：≤32GB 显存推理/评测极快调度",
+    "computing-cluster-5090-01g": "RTX 5090 32GB 正式池：≤32GB 显存推理极快调度",
     "debug-cluster-5090": "RTX 5090 32GB 调试池：5090 CCI 交互调试",
     "debug-mig-cluster": "纯 CPU / MIG 池：常驻开发机，不占 GPU 配额"
   };
-  const poolRows = (d.pool_stats || []).map(p => {
+  document.getElementById("overviewPoolBody").innerHTML = (d.pool_stats || []).map(p => {
     let capHtml = "";
     if (p.has_usage_api) {
-      const total = p.reserved_total || 0;
-      const used = p.reserved_used || 0;
-      const idle = p.reserved_idle || 0;
-      const sTot = p.spot_total || 0;
-      const sUsed = p.spot_used || 0;
-      const sIdle = p.spot_idle || 0;
+      const total = p.reserved_total || 0, used = p.reserved_used || 0, idle = p.reserved_idle || 0;
+      const sTot = p.spot_total || 0, sUsed = p.spot_used || 0, sIdle = p.spot_idle || 0;
       const pct = total > 0 ? Math.min(100, (used / total) * 100) : 0;
-      const spotLine = sTot > 0 ? `Spot 闲时：空闲 ${sIdle} / 已用 ${sUsed}` : `Spot 闲时：未开放`;
       capHtml = `
-        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px">
-          <span><span class="pool-idle-num ${idle === 0 ? "zero" : ""}">标准空闲 ${idle}</span> <span class="pool-total-num">/ ${total}</span></span>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span><span class="pool-idle-num ${idle === 0 ? "zero" : ""}">标准空闲 ${idle}</span> <span class="sub-cell num">/ ${total}</span></span>
           <span class="sub-cell num">已用 ${used}</span>
         </div>
         <div class="meter-bar"><div class="meter-fill ${fillClass(pct)}" style="width:${pct.toFixed(1)}%"></div></div>
-        <div class="sub-cell num" style="margin-top:4px">${spotLine}</div>
+        <div class="sub-cell num" style="margin-top:4px">${sTot > 0 ? `闲时 Spot：空闲 ${sIdle} / 已用 ${sUsed}` : "闲时 Spot：未开放"}</div>
       `;
     } else if (p.family === "CPU/MIG") {
       capHtml = `<span class="badge st-RUNNING">不占 GPU</span> <span class="sub-cell num">在线 ${p.running_cci_apps} CCI</span>`;
@@ -1864,13 +1632,12 @@ function renderAll(d) {
       capHtml = `<div class="pool-idle-num live">${liveText}</div><div class="sub-cell">共 ${p.running_acp_jobs} 个运行中 ACP</div>`;
     }
     return `<tr>
-      <td><div class="primary-cell mono">${esc(p.name)}</div></td>
+      <td class="primary-cell mono">${esc(p.name)}</td>
       <td>${esc(pickHint[p.name] || p.role)}</td>
       <td>${capHtml}</td>
       <td class="mono sub-cell">${esc(p.specs)}</td>
     </tr>`;
-  }).join("");
-  document.getElementById("overviewPoolBody").innerHTML = poolRows || `<tr><td colspan="4" class="sub-cell">无可用池数据</td></tr>`;
+  }).join("") || `<tr><td colspan="4" class="sub-cell">无可用池数据</td></tr>`;
 
   renderAcpAcctControls();
   renderCciAcctControls();
@@ -1903,10 +1670,10 @@ function renderAcpTable() {
     (j.profile_label || "").toLowerCase().includes(q) ||
     (j.user || "").toLowerCase().includes(q)
   );
-  document.getElementById("acpMeta").textContent = `显示 ${rows.length} / ${latestData.jobs.length} 条`;
+  document.getElementById("acpMeta").textContent = `${rows.length} / ${latestData.jobs.length} 条`;
   document.getElementById("acpBody").innerHTML = rows.length ? rows.map(j => `
     <tr class="${ACTIVE_SET.has(j.state) && j.state !== "RUNNING" ? "row-starting" : ""}">
-      <td class="multi-only">${acctTag(j.profile_name, j.profile_user, j.profile_label)}</td>
+      <td class="multi-only">${acctCell(j.profile_name, j.profile_user, j.profile_label)}</td>
       <td>
         <div class="primary-cell">${esc(j.display_name || j.name)}</div>
         <div class="sub-cell mono">${esc(j.name)}</div>
@@ -1919,8 +1686,8 @@ function renderAcpTable() {
       <td>${statusBadge(j.state, true)}</td>
       <td><div class="num sub-cell">${esc(fmtTime(j.create_time))}</div><div class="sub-cell num">耗时 ${esc(j.duration)}</div></td>
       <td class="row-actions">
-        <button class="btn btn-sm btn-ghost" onclick="openAcpLogs('${esc(j.name)}','${esc(j.profile_name || "")}')">日志</button>
-        <button class="btn btn-sm btn-ghost" onclick="openAcpDescribe('${esc(j.name)}','${esc(j.profile_name || "")}')">详情</button>
+        <button class="btn btn-sm btn-link" onclick="openAcpLogs('${esc(j.name)}','${esc(j.profile_name || "")}')">日志</button>
+        <button class="btn btn-sm btn-link" onclick="openAcpDescribe('${esc(j.name)}','${esc(j.profile_name || "")}')">详情</button>
         ${ACTIVE_SET.has(j.state)
           ? `<button class="btn btn-sm btn-danger" onclick="acpAction('${esc(j.name)}','stop','${esc(j.profile_name || "")}')">停止</button>`
           : `<button class="btn btn-sm btn-ok" onclick="acpAction('${esc(j.name)}','start','${esc(j.profile_name || "")}')">重启</button>`}
@@ -1932,9 +1699,9 @@ function renderCciTable() {
   if (!latestData) return;
   let rows = latestData.cci || [];
   if (cciAcctFilter !== "ALL") rows = rows.filter(a => (a.profile_name || "default") === cciAcctFilter);
-  document.getElementById("cciMeta").textContent = `显示 ${rows.length} / ${latestData.cci.length} 个容器`;
+  document.getElementById("cciMeta").textContent = `${rows.length} / ${latestData.cci.length} 个`;
   document.getElementById("cciBody").innerHTML = rows.length ? rows.map(a => `<tr>
-    <td class="multi-only">${acctTag(a.profile_name, a.profile_user, a.profile_label)}</td>
+    <td class="multi-only">${acctCell(a.profile_name, a.profile_user, a.profile_label)}</td>
     <td><div class="primary-cell">${esc(a.display_name)}</div><div class="sub-cell mono">${esc(a.name)}</div></td>
     <td><div class="mono">${esc(shortCluster(a.cluster))}</div><div class="sub-cell">${esc(a.zone)}</div></td>
     <td class="num">${esc(a.instances)}</td>
@@ -1942,7 +1709,7 @@ function renderCciTable() {
     <td class="num sub-cell">${esc(a.create_time)}</td>
     <td>${statusBadge(a.state, true)}</td>
     <td class="row-actions">
-      <button class="btn btn-sm btn-ghost" onclick="openCciDescribe('${esc(a.name)}','${esc(a.profile_name || "")}')">配置</button>
+      <button class="btn btn-sm btn-link" onclick="openCciDescribe('${esc(a.name)}','${esc(a.profile_name || "")}')">配置</button>
       ${a.state === "RUNNING"
         ? `<button class="btn btn-sm btn-danger" onclick="cciAction('${esc(a.name)}','stop','${esc(a.profile_name || "")}')">停止</button>`
         : `<button class="btn btn-sm btn-ok" onclick="cciAction('${esc(a.name)}','start','${esc(a.profile_name || "")}')">启动</button>`}
@@ -1953,41 +1720,26 @@ function renderCciTable() {
 function renderWatchlist(d) {
   const wl = d.watchlist || [];
   document.getElementById("watchChips").innerHTML = wl.length
-    ? wl.map(m => `<span class="chip">
-        <strong>${esc(m.alias)}</strong> <span class="mono sub-cell">${esc(m.user_id)}</span>
-        <button title="取消关注" onclick="removeWatchMember('${esc(m.user_id)}')">移除</button>
-      </span>`).join("")
-    : `<span class="sub-cell">尚未添加关注成员，输入工号即可追踪他们的 CCI 与 ACP 状态。</span>`;
+    ? wl.map(m => `<span class="chip"><strong>${esc(m.alias)}</strong> <span class="mono sub-cell">${esc(m.user_id)}</span><button onclick="removeWatchMember('${esc(m.user_id)}')">移除</button></span>`).join("")
+    : `<span class="sub-cell">尚未添加关注成员</span>`;
 
-  const wdata = d.watchlist_data || [];
-  document.getElementById("watchCards").innerHTML = wdata.map(m => `
-    <div class="panel" style="margin-bottom:0;background:var(--surface-soft);box-shadow:none">
-      <div class="panel-head">
-        <div>
-          <h2>${esc(m.alias)}</h2>
-          <p class="panel-desc mono">${esc(m.user_id)}</p>
-        </div>
-        <span class="sub-cell num">活跃 ACP ${m.acp_active_count} · 运行 CCI ${m.cci_running_count} · ${m.quota_used.gpu} GPU</span>
+  document.getElementById("watchCards").innerHTML = (d.watchlist_data || []).map(m => `
+    <div class="sheet" style="margin-bottom:0;background:var(--paper)">
+      <div class="sheet-head">
+        <div><h2>${esc(m.alias)}</h2><p class="sheet-desc mono">${esc(m.user_id)}</p></div>
+        <span class="sub-cell num">ACP ${m.acp_active_count} · CCI ${m.cci_running_count} · ${m.quota_used.gpu} GPU</span>
       </div>
-      <div class="sub-cell" style="margin-bottom:6px">CCI 容器（${m.cci_apps.length}）</div>
-      ${m.cci_apps.length ? m.cci_apps.slice(0, 5).map(a => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-          <span><strong>${esc(a.display_name)}</strong> <span class="sub-cell mono">${esc(shortCluster(a.cluster))}</span></span>
-          <span>${statusBadge(a.state)}</span>
-        </div>`).join("") : `<div class="sub-cell" style="margin-bottom:8px">无 CCI 容器</div>`}
-      <div class="sub-cell" style="margin:12px 0 6px">最近 ACP 任务（${m.acp_jobs.length}）</div>
-      ${m.acp_jobs.length ? m.acp_jobs.slice(0, 5).map(j => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-          <span><strong>${esc(j.display_name || j.name)}</strong> <span class="sub-cell">${j.gpu} GPU</span></span>
-          <span class="row-actions">${statusBadge(j.state)} <button class="btn btn-sm btn-ghost" onclick="openAcpLogs('${esc(j.name)}')">日志</button></span>
-        </div>`).join("") : `<div class="sub-cell">无最近 ACP 任务</div>`}
+      <div class="sub-cell" style="margin-bottom:6px">CCI（${m.cci_apps.length}）</div>
+      ${m.cci_apps.length ? m.cci_apps.slice(0, 5).map(a => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--rule-light)"><span><strong>${esc(a.display_name)}</strong> <span class="sub-cell mono">${esc(shortCluster(a.cluster))}</span></span>${statusBadge(a.state)}</div>`).join("") : `<div class="sub-cell">无</div>`}
+      <div class="sub-cell" style="margin:12px 0 6px">最近 ACP（${m.acp_jobs.length}）</div>
+      ${m.acp_jobs.length ? m.acp_jobs.slice(0, 5).map(j => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule-light)"><span><strong>${esc(j.display_name || j.name)}</strong> <span class="sub-cell">${j.gpu} GPU</span></span><span class="row-actions">${statusBadge(j.state)} <button class="btn btn-sm btn-link" onclick="openAcpLogs('${esc(j.name)}')">日志</button></span></div>`).join("") : `<div class="sub-cell">无</div>`}
     </div>
   `).join("");
 }
 
-function selectPresetFromTopo(presetKey) {
-  currentPreset = presetKey;
-  document.querySelectorAll("#workloadPicker .pick-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === presetKey));
+function selectPresetFromTopo(k) {
+  currentPreset = k;
+  document.querySelectorAll("#workloadPicker .pick-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === k));
   renderPreset();
   switchView("guide");
 }
@@ -1995,18 +1747,13 @@ function selectPresetFromTopo(presetKey) {
 function buildTopologySvg(d) {
   const stats = {};
   for (const p of (d.pool_stats || [])) stats[p.name] = p;
-  const pShare = stats["share-cluster"] || {};
-  const pH100b = stats["computing-cluster-01g-02"] || {};
-  const pDbgH = stats["debug-cluster"] || {};
-  const p5090 = stats["computing-cluster-5090-01g"] || {};
-  const pDbg5 = stats["debug-cluster-5090"] || {};
-  const pMig = stats["debug-mig-cluster"] || {};
-
+  const pShare = stats["share-cluster"] || {}, pH100b = stats["computing-cluster-01g-02"] || {}, pDbgH = stats["debug-cluster"] || {};
+  const p5090 = stats["computing-cluster-5090-01g"] || {}, pDbg5 = stats["debug-cluster-5090"] || {}, pMig = stats["debug-mig-cluster"] || {};
   const afs26 = (d.afs || []).find(v => v.name === "afs-share-01g-2026") || { free_tb: 48.4, total_tb: 250 };
   const afs02 = (d.afs || []).find(v => v.name === "afs-share-01g-02") || { free_tb: 0.04, total_tb: 387 };
   const isMulti = (d.profiles || []).length > 1;
   const primaryUser = (d.profiles && d.profiles[0] && d.profiles[0].username) ? d.profiles[0].username : "<工号>";
-  const acctLabel = isMulti ? `${d.profiles.length} 账号共享` : primaryUser;
+  const acctLbl = isMulti ? `${d.profiles.length} 账号共享` : primaryUser;
 
   const shareStat = pShare.has_usage_api ? `空闲 ${pShare.reserved_idle}/${pShare.reserved_total} 卡` : `运行 ${pShare.running_acp_gpus || 0} 卡`;
   const dbgHStat = pDbgH.has_usage_api ? `空闲 ${pDbgH.reserved_idle}/${pDbgH.reserved_total} 卡` : `运行 ${pDbgH.running_acp_gpus || 0} 卡`;
@@ -2015,107 +1762,76 @@ function buildTopologySvg(d) {
   const dbg5Stat = `在线 ${pDbg5.running_cci_apps || 0} 个 CCI`;
   const migStat = `在线 ${pMig.running_cci_apps || 0} 个 CCI`;
 
-  return `<svg class="topo-svg" viewBox="0 0 980 356" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Noto Sans SC, sans-serif">
-    <text x="16" y="20" font-size="11.5" font-weight="600" fill="#64748B">账号入口</text>
-    <text x="220" y="20" font-size="11.5" font-weight="600" fill="#64748B">正式训练与评测池（ACP 主力）</text>
-    <text x="504" y="20" font-size="11.5" font-weight="600" fill="#64748B">调试与常驻开发池（CCI）</text>
-    <text x="748" y="20" font-size="11.5" font-weight="600" fill="#64748B">共享存储层（AFS）</text>
-
-    <g fill="none" stroke="#CBD5E1" stroke-width="1.4">
-      <path d="M 182 178 C 202 178, 200 78, 220 78" />
-      <path d="M 182 178 C 202 178, 200 176, 220 176" />
-      <path d="M 182 178 C 202 178, 200 282, 220 282" />
-      <path d="M 468 78 L 504 78" />
-      <path d="M 468 282 L 504 282" />
-      <path d="M 468 176 C 488 176, 488 176, 504 176" stroke-dasharray="4 3" />
-      <path d="M 712 78 C 730 78, 730 120, 748 120" />
-      <path d="M 712 176 C 730 176, 730 120, 748 120" />
-      <path d="M 712 282 C 730 282, 730 120, 748 120" />
+  return `<svg class="topo-svg" viewBox="0 0 980 356" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Noto Sans SC, sans-serif">
+    <text x="16" y="20" font-size="11.5" font-weight="600" fill="#868E99">账号入口</text>
+    <text x="220" y="20" font-size="11.5" font-weight="600" fill="#868E99">正式训练与评测池（ACP 主力）</text>
+    <text x="504" y="20" font-size="11.5" font-weight="600" fill="#868E99">调试与常驻开发池（CCI）</text>
+    <text x="748" y="20" font-size="11.5" font-weight="600" fill="#868E99">共享存储层（AFS）</text>
+    <g fill="none" stroke="#CFD4DC" stroke-width="1.3">
+      <path d="M 182 178 C 202 178, 200 78, 220 78" /><path d="M 182 178 C 202 178, 200 176, 220 176" /><path d="M 182 178 C 202 178, 200 282, 220 282" />
+      <path d="M 468 78 L 504 78" /><path d="M 468 282 L 504 282" /><path d="M 468 176 L 504 176" stroke-dasharray="4 3" />
+      <path d="M 712 78 C 730 78, 730 120, 748 120" /><path d="M 712 176 C 730 176, 730 120, 748 120" /><path d="M 712 282 C 730 282, 730 120, 748 120" />
     </g>
-
     <g>
-      <rect x="14" y="114" width="168" height="128" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
-      <rect x="14" y="114" width="168" height="28" rx="10" fill="#0B1120" />
-      <rect x="14" y="132" width="168" height="10" fill="#0B1120" />
+      <rect x="14" y="114" width="168" height="128" rx="9" fill="#FFFFFF" stroke="#111315" stroke-width="1.6" />
+      <rect x="14" y="114" width="168" height="28" rx="9" fill="#111315" /><rect x="14" y="132" width="168" height="10" fill="#111315" />
       <text x="26" y="132" font-size="12" font-weight="600" fill="#FFFFFF">share-space</text>
-      <text x="26" y="164" font-size="14" font-weight="700" fill="#0F172A">${esc(acctLabel)}</text>
-      <text x="26" y="184" font-size="11.5" fill="#475569">可用区 cn-sh-01g</text>
-      <text x="26" y="204" font-size="11.5" fill="#475569">标准上限 4 卡/账号</text>
-      <text x="26" y="224" font-size="11" fill="#2563EB">点击右侧卡池选型</text>
+      <text x="26" y="164" font-size="14" font-weight="700" fill="#111315">${esc(acctLbl)}</text>
+      <text x="26" y="184" font-size="11.5" fill="#4B525C">可用区 cn-sh-01g</text>
+      <text x="26" y="204" font-size="11.5" fill="#4B525C">标准上限 4 卡/账号</text>
+      <text x="26" y="224" font-size="11" fill="#1849A9">点击右侧卡池选型</text>
     </g>
-
     <g class="topo-node" onclick="selectPresetFromTopo('h100_4')">
-      <rect x="220" y="36" width="248" height="84" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
-      <rect x="220" y="36" width="6" height="84" rx="3" fill="#2563EB" />
-      <text x="236" y="57" font-size="13" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">share-cluster</text>
-      <rect x="372" y="44" width="84" height="18" rx="5" fill="#EFF6FF" />
-      <text x="414" y="57" font-size="10.5" font-weight="600" fill="#2563EB" text-anchor="middle">H100 主力</text>
-      <text x="236" y="77" font-size="11.5" fill="#475569">936 张 H100 80GB SXM5</text>
-      <text x="236" y="96" font-size="11.5" fill="#2563EB" font-family="JetBrains Mono, monospace">n6ls.iu.i40.1 / .2 / .4</text>
-      <text x="236" y="112" font-size="11" font-weight="600" fill="#059669">${esc(shareStat)}</text>
+      <rect x="220" y="36" width="248" height="84" rx="9" fill="#FFFFFF" stroke="#1849A9" stroke-width="1.4" />
+      <text x="236" y="57" font-size="13" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">share-cluster</text>
+      <text x="236" y="77" font-size="11.5" fill="#4B525C">936 张 H100 80GB SXM5</text>
+      <text x="236" y="96" font-size="11" fill="#1849A9" font-family="IBM Plex Mono, monospace">n6ls.iu.i40.1 / .2 / .4</text>
+      <text x="236" y="112" font-size="11" font-weight="600" fill="#0E8A5F">${esc(shareStat)}</text>
     </g>
-
     <g class="topo-node" onclick="selectPresetFromTopo('h100_1')">
-      <rect x="220" y="134" width="248" height="84" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4" />
-      <rect x="220" y="134" width="6" height="84" rx="3" fill="#0D9488" />
-      <text x="236" y="155" font-size="12.5" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">computing-cluster-01g-02</text>
-      <text x="236" y="175" font-size="11.5" fill="#475569">H100 80GB 扩展池</text>
-      <text x="236" y="194" font-size="11.5" fill="#0D9488" font-family="JetBrains Mono, monospace">N6lS.Iu.I10.1 / .8c128g</text>
-      <text x="236" y="210" font-size="11" font-weight="600" fill="#059669">${esc(h100bStat)}</text>
+      <rect x="220" y="134" width="248" height="84" rx="9" fill="#FFFFFF" stroke="#E6E8EC" stroke-width="1.3" />
+      <text x="236" y="155" font-size="12.5" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">computing-cluster-01g-02</text>
+      <text x="236" y="175" font-size="11.5" fill="#4B525C">H100 80GB 扩展池</text>
+      <text x="236" y="194" font-size="11" fill="#4B525C" font-family="IBM Plex Mono, monospace">N6lS.Iu.I10.1 / .8c128g</text>
+      <text x="236" y="210" font-size="11" font-weight="600" fill="#0E8A5F">${esc(h100bStat)}</text>
     </g>
-
     <g class="topo-node" onclick="selectPresetFromTopo('rtx5090_1')">
-      <rect x="220" y="236" width="248" height="92" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" />
-      <rect x="220" y="236" width="6" height="92" rx="3" fill="#D97706" />
-      <text x="236" y="257" font-size="12.5" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">computing-cluster-5090-01g</text>
-      <rect x="394" y="264" width="64" height="18" rx="5" fill="#FFFBEB" />
-      <text x="426" y="277" font-size="10.5" font-weight="600" fill="#D97706" text-anchor="middle">RTX 5090</text>
-      <text x="236" y="278" font-size="11.5" fill="#475569">RTX 5090 32GB 正式算力池</text>
-      <text x="236" y="298" font-size="11.5" fill="#D97706" font-family="JetBrains Mono, monospace">n12lp.nn.i10a.1 / .2 / .4</text>
-      <text x="236" y="317" font-size="11" font-weight="600" fill="#059669">${esc(p5090Stat)}</text>
+      <rect x="220" y="236" width="248" height="92" rx="9" fill="#FFFFFF" stroke="#B5620A" stroke-width="1.4" />
+      <text x="236" y="257" font-size="12.5" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">computing-cluster-5090-01g</text>
+      <text x="236" y="278" font-size="11.5" fill="#4B525C">RTX 5090 32GB 正式算力池</text>
+      <text x="236" y="298" font-size="11" fill="#B5620A" font-family="IBM Plex Mono, monospace">n12lp.nn.i10a.1 / .2 / .4</text>
+      <text x="236" y="317" font-size="11" font-weight="600" fill="#0E8A5F">${esc(p5090Stat)}</text>
     </g>
-
     <g class="topo-node" onclick="selectPresetFromTopo('h100_1')">
-      <rect x="504" y="36" width="208" height="84" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4" />
-      <text x="518" y="57" font-size="13" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">debug-cluster</text>
-      <text x="518" y="77" font-size="11.5" fill="#475569">48 张 H100 80GB 调试池</text>
-      <text x="518" y="95" font-size="11" fill="#64748B">短时调试，常年满载</text>
-      <text x="518" y="112" font-size="11" font-weight="600" fill="#D97706">${esc(dbgHStat)}</text>
+      <rect x="504" y="36" width="208" height="84" rx="9" fill="#FFFFFF" stroke="#E6E8EC" stroke-width="1.3" />
+      <text x="518" y="57" font-size="13" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">debug-cluster</text>
+      <text x="518" y="77" font-size="11.5" fill="#4B525C">48 张 H100 80GB 调试池</text>
+      <text x="518" y="112" font-size="11" font-weight="600" fill="#B5620A">${esc(dbgHStat)}</text>
     </g>
-
     <g class="topo-node" onclick="selectPresetFromTopo('cpu_prep')">
-      <rect x="504" y="134" width="208" height="84" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4" />
-      <text x="518" y="155" font-size="13" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">debug-mig-cluster</text>
-      <text x="518" y="175" font-size="11.5" fill="#475569">0 GPU 纯 CPU / MIG 池</text>
-      <text x="518" y="193" font-size="11" fill="#64748B">常驻 CCI，不占 GPU 配额</text>
-      <text x="518" y="210" font-size="11" font-weight="600" fill="#059669">${esc(migStat)}</text>
+      <rect x="504" y="134" width="208" height="84" rx="9" fill="#FFFFFF" stroke="#E6E8EC" stroke-width="1.3" />
+      <text x="518" y="155" font-size="13" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">debug-mig-cluster</text>
+      <text x="518" y="175" font-size="11.5" fill="#4B525C">0 GPU 纯 CPU / MIG 池</text>
+      <text x="518" y="210" font-size="11" font-weight="600" fill="#0E8A5F">${esc(migStat)}</text>
     </g>
-
     <g class="topo-node" onclick="selectPresetFromTopo('rtx5090_1')">
-      <rect x="504" y="236" width="208" height="92" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4" />
-      <text x="518" y="257" font-size="13" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">debug-cluster-5090</text>
-      <text x="518" y="278" font-size="11.5" fill="#475569">RTX 5090 32GB 调试池</text>
-      <text x="518" y="297" font-size="11" fill="#64748B">适合 5090 CCI 交互调试</text>
-      <text x="518" y="317" font-size="11" font-weight="600" fill="#059669">${esc(dbg5Stat)}</text>
+      <rect x="504" y="236" width="208" height="92" rx="9" fill="#FFFFFF" stroke="#E6E8EC" stroke-width="1.3" />
+      <text x="518" y="257" font-size="13" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">debug-cluster-5090</text>
+      <text x="518" y="278" font-size="11.5" fill="#4B525C">RTX 5090 32GB 调试池</text>
+      <text x="518" y="317" font-size="11" font-weight="600" fill="#0E8A5F">${esc(dbg5Stat)}</text>
     </g>
-
     <g>
-      <rect x="748" y="64" width="218" height="114" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="1.6" />
-      <rect x="748" y="64" width="218" height="24" rx="10" fill="#ECFDF5" />
-      <rect x="748" y="80" width="218" height="8" fill="#ECFDF5" />
-      <text x="760" y="80" font-size="11.5" font-weight="700" fill="#059669">主力可用卷（推荐）</text>
-      <text x="760" y="106" font-size="12.5" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">afs-share-01g-2026</text>
-      <text x="760" y="126" font-size="12" font-weight="600" fill="#059669" font-family="JetBrains Mono, monospace">剩余 ${afs26.free_tb} TB / ${afs26.total_tb} TB</text>
-      <text x="760" y="146" font-size="11" fill="#475569" font-family="JetBrains Mono, monospace">/mnt/afs/${esc(primaryUser)}/</text>
-      <text x="760" y="164" font-size="11" fill="#64748B">${isMulti ? "多账号统一共享目录" : "环境、代码、数据全放这里"}</text>
+      <rect x="748" y="64" width="218" height="114" rx="9" fill="#FFFFFF" stroke="#0E8A5F" stroke-width="1.5" />
+      <text x="760" y="86" font-size="11.5" font-weight="700" fill="#0E8A5F">主力可用卷</text>
+      <text x="760" y="108" font-size="12.5" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">afs-share-01g-2026</text>
+      <text x="760" y="128" font-size="12" font-weight="600" fill="#0E8A5F" font-family="IBM Plex Mono, monospace">剩余 ${afs26.free_tb} TB / ${afs26.total_tb} TB</text>
+      <text x="760" y="150" font-size="11" fill="#4B525C" font-family="IBM Plex Mono, monospace">/mnt/afs/${esc(primaryUser)}/</text>
     </g>
-
     <g>
-      <rect x="748" y="198" width="218" height="90" rx="10" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="4 3" />
-      <text x="760" y="220" font-size="11.5" font-weight="700" fill="#DC2626">旧卷已满，切勿写入</text>
-      <text x="760" y="241" font-size="12.5" font-weight="700" fill="#0F172A" font-family="JetBrains Mono, monospace">afs-share-01g-02</text>
-      <text x="760" y="261" font-size="12" font-weight="600" fill="#DC2626" font-family="JetBrains Mono, monospace">仅剩 ${afs02.free_tb} TB / ${afs02.total_tb} TB</text>
-      <text x="760" y="278" font-size="11" fill="#64748B">99.99% 已满</text>
+      <rect x="748" y="198" width="218" height="90" rx="9" fill="#FFFFFF" stroke="#C4322B" stroke-width="1.3" stroke-dasharray="4 3" />
+      <text x="760" y="220" font-size="11.5" font-weight="700" fill="#C4322B">旧卷已满，切勿写入</text>
+      <text x="760" y="242" font-size="12.5" font-weight="700" fill="#111315" font-family="IBM Plex Mono, monospace">afs-share-01g-02</text>
+      <text x="760" y="263" font-size="12" font-weight="600" fill="#C4322B" font-family="IBM Plex Mono, monospace">仅剩 ${afs02.free_tb} TB / ${afs02.total_tb} TB</text>
     </g>
   </svg>`;
 }
@@ -2123,11 +1839,10 @@ function buildTopologySvg(d) {
 function renderGuideLive(d) {
   const gdTopo = document.getElementById("guideTopo");
   if (gdTopo) gdTopo.innerHTML = buildTopologySvg(d);
-
   const notes = {
     "share-cluster": "正式训练、评测和 4 卡 H100 首选池。RESERVED 不会被抢占，SPOT 可配合容错续跑。",
     "computing-cluster-01g-02": "H100 80GB 扩展池，主池拥堵时可提交单卡任务。",
-    "debug-cluster": "仅用于短时调试与轻量评测。节点极少且常年满载。",
+    "debug-cluster": "仅用于短时调试与轻量评测。",
     "computing-cluster-5090-01g": "RTX 5090 32GB 正式算力池，显存 ≤32GB 推理/评测排队极快。",
     "debug-cluster-5090": "RTX 5090 32GB 调试池，适合 5090 CCI 交互调试。",
     "debug-mig-cluster": "纯 CPU / MIG 池，完全不占用 GPU 配额。"
@@ -2137,7 +1852,7 @@ function renderGuideLive(d) {
     tb.innerHTML = d.pool_stats.map(p => {
       const statusHtml = p.has_usage_api
         ? `<span class="badge st-RUNNING">可用</span> <span class="sub-cell num">空闲 ${p.reserved_idle}/${p.reserved_total} 卡</span>`
-        : `<span class="badge st-RUNNING">活跃可用</span> <span class="sub-cell num">在跑 ${p.running_acp_gpus} 卡 (${p.running_acp_jobs} ACP)</span>`;
+        : `<span class="badge st-RUNNING">活跃</span> <span class="sub-cell num">在跑 ${p.running_acp_gpus} 卡 (${p.running_acp_jobs} ACP)</span>`;
       return `<tr>
         <td><div class="primary-cell mono">${esc(p.name)}</div><div class="sub-cell">${esc(p.family)}</div></td>
         <td><div>${esc(p.role)}</div><div class="sub-cell mono">${esc(p.specs)}</div></td>
@@ -2146,17 +1861,14 @@ function renderGuideLive(d) {
       </tr>`;
     }).join("");
   }
-
   const primaryUser = (d.profiles && d.profiles[0] && d.profiles[0].username) ? d.profiles[0].username : "<工号>";
   for (const v of (d.afs || [])) {
     if (v.name === "afs-share-01g-2026") {
       document.getElementById("guideAfs2026").innerHTML = `<strong style="color:var(--live)">剩余 ${v.free_tb} TB</strong> / ${v.total_tb} TB`;
-      const metaEl = document.getElementById("guideAfs2026Meta");
-      if (metaEl) metaEl.innerHTML = `<div class="mono">${esc(v.id)}</div><div class="sub-cell">挂载到 /mnt/afs/${esc(primaryUser)}/</div>`;
+      document.getElementById("guideAfs2026Meta").innerHTML = `<div class="mono">${esc(v.id)}</div><div class="sub-cell">/mnt/afs/${esc(primaryUser)}/</div>`;
     } else if (v.name === "afs-share-01g-02") {
-      document.getElementById("guideAfs02").innerHTML = `<strong style="color:var(--danger)">仅剩 ${v.free_tb} TB</strong> / ${v.total_tb} TB`;
-      const metaEl = document.getElementById("guideAfs02Meta");
-      if (metaEl) metaEl.innerHTML = `<div class="mono">${esc(v.id)}</div>`;
+      document.getElementById("guideAfs02").innerHTML = `<strong style="color:var(--err)">仅剩 ${v.free_tb} TB</strong> / ${v.total_tb} TB`;
+      document.getElementById("guideAfs02Meta").innerHTML = `<div class="mono">${esc(v.id)}</div>`;
     }
   }
 }
@@ -2190,14 +1902,11 @@ async function searchWorkspace() {
 }
 function renderWorkspaceTable() {
   if (!latestData && !wsCustomResult) return;
-  const head = document.getElementById("wsHead");
-  const body = document.getElementById("wsBody");
-  const meta = document.getElementById("wsSearchMeta");
-
+  const head = document.getElementById("wsHead"), body = document.getElementById("wsBody"), meta = document.getElementById("wsSearchMeta");
   if (wsKind === "cci") {
     const rows = wsCustomResult ? (wsCustomResult.apps || []) : (latestData.workspace_running_cci || []);
-    meta.textContent = wsCustomResult ? `匹配 ${rows.length} 个 CCI` : `全空间运行中 CCI 共 ${rows.length} 个`;
-    head.innerHTML = `<tr><th>容器名称</th><th>创建者工号</th><th>算力池</th><th>资源配置</th><th>创建时间</th><th>状态</th><th>操作</th></tr>`;
+    meta.textContent = `共 ${rows.length} 个 CCI`;
+    head.innerHTML = `<tr><th>容器名称</th><th>创建者</th><th>算力池</th><th>资源</th><th>创建时间</th><th>状态</th><th>操作</th></tr>`;
     body.innerHTML = rows.length ? rows.map(a => `<tr>
       <td><div class="primary-cell">${esc(a.display_name)}</div><div class="sub-cell mono">${esc(a.name)}</div></td>
       <td class="mono">${esc(a.creator)}</td>
@@ -2205,12 +1914,12 @@ function renderWorkspaceTable() {
       <td class="num">${a.gpu} GPU · ${a.cpu}c · ${a.memory_gib}G</td>
       <td class="num sub-cell">${esc(a.create_time)}</td>
       <td>${statusBadge(a.state)}</td>
-      <td><button class="btn btn-sm btn-ghost" onclick="openCciDescribe('${esc(a.name)}')">配置</button></td>
-    </tr>`).join("") : `<tr><td colspan="7" class="sub-cell">没有匹配的 CCI 容器</td></tr>`;
+      <td><button class="btn btn-sm btn-link" onclick="openCciDescribe('${esc(a.name)}')">配置</button></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="sub-cell">无匹配 CCI</td></tr>`;
   } else {
     const rows = wsCustomResult ? (wsCustomResult.jobs || []) : (latestData.workspace_running_acp || []);
-    meta.textContent = wsCustomResult ? `匹配 ${rows.length} 条 ACP` : `全空间运行中 ACP 共 ${rows.length} 条`;
-    head.innerHTML = `<tr><th>任务名称</th><th>提交者工号</th><th>算力池与配额</th><th>申请资源</th><th>状态</th><th>耗时</th><th>操作</th></tr>`;
+    meta.textContent = `共 ${rows.length} 条 ACP`;
+    head.innerHTML = `<tr><th>任务名称</th><th>提交者</th><th>算力池与配额</th><th>资源</th><th>状态</th><th>耗时</th><th>操作</th></tr>`;
     body.innerHTML = rows.length ? rows.map(j => `<tr>
       <td><div class="primary-cell">${esc(j.display_name || j.name)}</div><div class="sub-cell mono">${esc(j.name)}</div></td>
       <td class="mono">${esc(j.user)}</td>
@@ -2219,32 +1928,27 @@ function renderWorkspaceTable() {
       <td>${statusBadge(j.state)}</td>
       <td class="num sub-cell">${esc(j.duration)}</td>
       <td class="row-actions">
-        <button class="btn btn-sm btn-ghost" onclick="openAcpLogs('${esc(j.name)}')">日志</button>
-        <button class="btn btn-sm btn-ghost" onclick="openAcpDescribe('${esc(j.name)}')">详情</button>
+        <button class="btn btn-sm btn-link" onclick="openAcpLogs('${esc(j.name)}')">日志</button>
+        <button class="btn btn-sm btn-link" onclick="openAcpDescribe('${esc(j.name)}')">详情</button>
       </td>
-    </tr>`).join("") : `<tr><td colspan="7" class="sub-cell">没有匹配的 ACP 任务</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="7" class="sub-cell">无匹配 ACP</td></tr>`;
   }
 }
 
 async function addWatchMember() {
-  const uid = document.getElementById("wlUserId").value.trim();
-  const alias = document.getElementById("wlAlias").value.trim();
-  if (!uid) return toast("请输入 SenseCore 工号");
-  const r = await fetch(`${API_BASE}/api/watchlist`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_id: uid, alias }),
-  });
+  const uid = document.getElementById("wlUserId").value.trim(), alias = document.getElementById("wlAlias").value.trim();
+  if (!uid) return toast("请输入工号");
+  const r = await fetch(`${API_BASE}/api/watchlist`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: uid, alias }) });
   const d = await r.json();
-  if (!d.ok) return toast("保存失败：" + (d.error || "请检查工号格式"));
+  if (!d.ok) return toast("保存失败");
   document.getElementById("wlUserId").value = "";
   document.getElementById("wlAlias").value = "";
-  toast(`已保存关注 ${alias || uid}`);
+  toast(`已关注 ${alias || uid}`);
   refresh();
 }
 async function removeWatchMember(uid) {
   await fetch(`${API_BASE}/api/watchlist/${encodeURIComponent(uid)}`, { method: "DELETE" });
-  toast(`已移除关注 ${uid}`);
+  toast(`已移除 ${uid}`);
   refresh();
 }
 
@@ -2261,7 +1965,7 @@ function closeDrawer() { document.getElementById("drawerBg").classList.remove("o
 
 function openAcpLogs(jobId, prof) {
   const p = resolveProfile(prof);
-  openDrawer(`ACP 日志 (${jobId})`, `账号 ${p}`, async () => {
+  openDrawer(`ACP 日志 (${jobId})`, `账号 ${acctLabel(p)}`, async () => {
     const r = await fetch(`${API_BASE}/api/acp/${encodeURIComponent(jobId)}/logs?profile=${encodeURIComponent(p)}`);
     const d = await r.json();
     document.getElementById("drawerBody").textContent = (d.lines || []).join("\n") || "暂无日志输出";
@@ -2269,26 +1973,24 @@ function openAcpLogs(jobId, prof) {
 }
 function openAcpDescribe(jobId, prof) {
   const p = resolveProfile(prof);
-  openDrawer(`ACP 详情 (${jobId})`, `账号 ${p}`, async () => {
+  openDrawer(`ACP 详情 (${jobId})`, `账号 ${acctLabel(p)}`, async () => {
     const r = await fetch(`${API_BASE}/api/acp/${encodeURIComponent(jobId)}/describe?profile=${encodeURIComponent(p)}`);
     const d = await r.json();
-    document.getElementById("drawerBody").textContent =
-      `=== WORKERS ===\n${d.workers || "(无)"}\n\n=== DESCRIBE (JSON) ===\n${d.describe || "(无)"}`;
+    document.getElementById("drawerBody").textContent = `=== WORKERS ===\n${d.workers || "(无)"}\n\n=== DESCRIBE (JSON) ===\n${d.describe || "(无)"}`;
   });
 }
 function openCciDescribe(appName, prof) {
   const p = resolveProfile(prof);
-  openDrawer(`CCI 配置 (${appName})`, `账号 ${p}`, async () => {
+  openDrawer(`CCI 配置 (${appName})`, `账号 ${acctLabel(p)}`, async () => {
     const r = await fetch(`${API_BASE}/api/cci/${encodeURIComponent(appName)}/describe?profile=${encodeURIComponent(p)}`);
     const d = await r.json();
     document.getElementById("drawerBody").textContent = d.yaml || "无配置输出";
   });
 }
-
 async function acpAction(jobId, action, prof) {
   const p = resolveProfile(prof);
   const label = action === "stop" ? "停止任务" : "重启任务";
-  if (!confirm(`确认${label} ${jobId}（账号 ${p}）？`)) return;
+  if (!confirm(`确认${label} ${jobId}（${acctLabel(p)}）？`)) return;
   const r = await fetch(`${API_BASE}/api/acp/${encodeURIComponent(jobId)}/${action}?profile=${encodeURIComponent(p)}`, { method: "POST" });
   const d = await r.json();
   toast(d.ok ? `已执行${label}` : `${label}失败：${d.stderr || d.stdout}`);
@@ -2297,7 +1999,7 @@ async function acpAction(jobId, action, prof) {
 async function cciAction(appName, action, prof) {
   const p = resolveProfile(prof);
   const label = action === "stop" ? "停止容器" : "启动容器";
-  if (!confirm(`确认${label} ${appName}（账号 ${p}）？`)) return;
+  if (!confirm(`确认${label} ${appName}（${acctLabel(p)}）？`)) return;
   const r = await fetch(`${API_BASE}/api/cci/${encodeURIComponent(appName)}/${action}?profile=${encodeURIComponent(p)}`, { method: "POST" });
   const d = await r.json();
   toast(d.ok ? `已执行${label}` : `${label}失败：${d.stderr || d.stdout}`);
@@ -2309,10 +2011,6 @@ document.getElementById("profileSel").addEventListener("change", () => {
   acpAcctFilter = "ALL";
   cciAcctFilter = "ALL";
   refresh();
-});
-document.getElementById("autoRefresh").addEventListener("change", e => {
-  if (timer) clearInterval(timer);
-  if (e.target.checked) timer = setInterval(refresh, 15000);
 });
 
 renderPreset();
